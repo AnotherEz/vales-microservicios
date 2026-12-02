@@ -14,10 +14,11 @@ const PASOS = [
   { Icono: Receipt, t: "Facturar", d: "Se asocia la factura del grifo." },
 ];
 
-export default function Login({ searchParams }: { searchParams: { error?: string; siguiente?: string; vencida?: string } }) {
+export default async function Login({ searchParams }: { searchParams: Promise<{ error?: string; siguiente?: string; vencida?: string }> }) {
+  const consulta = await searchParams;
   const correo = !!process.env.SUPABASE_URL && !!(process.env.SUPABASE_PUBLISHABLE_KEY ?? process.env.SUPABASE_ANON_KEY);
   const demoLocal = !correo && process.env.NODE_ENV !== "production";
-  const siguiente = searchParams.siguiente && /^\/[A-Za-z0-9\-_/]*$/.test(searchParams.siguiente) && !searchParams.siguiente.startsWith("//") ? searchParams.siguiente : "/";
+  const siguiente = consulta.siguiente && /^\/[A-Za-z0-9\-_/]*$/.test(consulta.siguiente) && !consulta.siguiente.startsWith("//") ? consulta.siguiente : "/";
   return (
     <main className="auth">
       <section className="auth-brand" aria-label="Sobre el sistema">
@@ -43,7 +44,7 @@ export default function Login({ searchParams }: { searchParams: { error?: string
           <img className="auth-logo" src="/logo.svg" alt="CombustiControl" width={52} height={52} />
           <h2>Ingresar</h2>
           <p className="muted">{correo ? "Usa la cuenta que te dieron para el sistema." : "Acceso de demostración."}</p>
-          <LoginForm error={searchParams.error ?? (searchParams.vencida ? "vencida" : undefined)} siguiente={siguiente} correo={correo} />
+          <LoginForm error={consulta.error ?? (consulta.vencida ? "vencida" : undefined)} siguiente={siguiente} correo={correo} />
           {demoLocal && <p className="auth-demo">Modo local: usuario <code>profesor</code>, contraseña <code>vales2026</code>.</p>}
         </div>
       </section>

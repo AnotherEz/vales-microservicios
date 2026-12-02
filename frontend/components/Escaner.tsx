@@ -61,7 +61,7 @@ export default function Escaner({ onLeer, onCerrar, titulo = "Escanear el QR del
   const [lento, setLento] = useState(false);
   const [hayLinterna, setHayLinterna] = useState(false);
   const [linterna, setLinterna] = useState(false);
-  const pista = useRef<MediaStreamTrack>();
+  const pista = useRef<MediaStreamTrack | undefined>(undefined);
   // El padre se vuelve a dibujar a menudo (la lista se renueva sola): sus funciones se leen por ref para que la cámara no se reinicie.
   const alLeer = useRef(onLeer);
   alLeer.current = onLeer;

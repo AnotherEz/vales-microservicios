@@ -53,15 +53,17 @@ if arch_claves.exists():
             k, v = l.split("=", 1)
             claves[k] = v
 alfabeto = string.ascii_letters + string.digits
-for k in ("CLAVE_ROL_OWNER", "CLAVE_ROL_CONEXION", "CLAVE_OPERADOR"):
+for k in ("CLAVE_ROL_OWNER", "CLAVE_ROL_CONEXION", "CLAVE_OPERADOR", "CLAVE_ADMIN", "QR_SECRETO"):
     claves.setdefault(k, "".join(secrets.choice(alfabeto) for _ in range(24)))
 arch_claves.write_text(
     "# Claves generadas por deploy/preparar.py (no se suben a git).\n"
     "# CLAVE_ROL_OWNER / CLAVE_ROL_CONEXION: cuentas del servicio autorizar-vales dentro de la base.\n"
-    "# CLAVE_OPERADOR: contraseña del usuario 'operador' de atencion-vales.\n"
+    "# CLAVE_OPERADOR / CLAVE_ADMIN: contraseñas de los usuarios 'operador' y 'admin' de atencion-vales.\n"
+    "# QR_SECRETO: firma de los QR; el mismo valor en generar-pdf y en el frontend.\n"
     + "".join(f"{k}={v}\n" for k, v in claves.items())
 )
 OWNER, CONEXION, OPERADOR = claves["CLAVE_ROL_OWNER"], claves["CLAVE_ROL_CONEXION"], claves["CLAVE_OPERADOR"]
+ADMIN, QR = claves["CLAVE_ADMIN"], claves["QR_SECRETO"]
 
 
 # ---------------------------------------------------------------- supabase.sql
@@ -258,15 +260,17 @@ SERVICIOS = {
     "atencion": ("servicios/atencion-vales", [
         "SPRING_PROFILES_ACTIVE=postgres", f"DB_URL={JDBC}", f"DB_USER={USUARIO}", "DB_PASSWORD=${{shared.SUPABASE_PASSWORD}}",
         "OPERADOR_PASSWORD=${{shared.CLAVE_OPERADOR}}", "VALE_TABLE=vales",
+        "ADMIN_PASSWORD=${{shared.CLAVE_ADMIN}}",
+        "SERVER_ADDRESS=0.0.0.0",  # sin esto solo escucha dentro del contenedor y Railway responde 502
     ]),
     "factura": ("servicios/asociar-factura-vale", [f"DB_URL={JDBC}", f"DB_USERNAME={USUARIO}", "DB_PASSWORD=${{shared.SUPABASE_PASSWORD}}"]),
-    "pdf": ("servicios/generar-pdf", url_user),
+    "pdf": ("servicios/generar-pdf", url_user + ["QR_SECRETO=${{shared.QR_SECRETO}}"]),
     "api": ("servicios/vales-api", host_port_base + ["SPRING_FLYWAY_BASELINE_ON_MIGRATE=true", "SPRING_FLYWAY_BASELINE_VERSION=3"]),
     "consulta": ("servicios/consulta-vales/backend", url_user),
 }
 # Secretos: se pegan UNA vez en Railway > proyecto > Shared Variables; los servicios los leen con ${{shared.X}}.
 (SALIDA / "railway" / "_compartidas.env").write_text(
-    f"SUPABASE_PASSWORD={CLAVE}\nCLAVE_ROL_OWNER={OWNER}\nCLAVE_ROL_CONEXION={CONEXION}\nCLAVE_OPERADOR={OPERADOR}\n")
+    f"SUPABASE_PASSWORD={CLAVE}\nCLAVE_ROL_OWNER={OWNER}\nCLAVE_ROL_CONEXION={CONEXION}\nCLAVE_OPERADOR={OPERADOR}\nCLAVE_ADMIN={ADMIN}\nQR_SECRETO={QR}\n")
 for nombre, (_carpeta, vars_) in SERVICIOS.items():
     (SALIDA / "railway" / f"{nombre}.env").write_text("\n".join(vars_ + POOL) + "\n")
 
@@ -288,6 +292,14 @@ sin_dominio = [n for n in SERVICIOS if not dominios.get(n.upper())]
 amplify = "".join(
     f"SVC_{n.upper()}={dominios.get(n.upper()) or f'https://CAMBIAR-{n}.up.railway.app'}\n" for n in SERVICIOS
 ) + "AMPLIFY_MONOREPO_APP_ROOT=frontend\n"
+# Cuentas de servicio (en producción son obligatorias) y firma de los QR. Las de autorizar son las demo del SQL.
+amplify += (
+    f"QR_SECRETO={QR}\n"
+    f"ATENCION_USUARIO=operador\nATENCION_CLAVE={OPERADOR}\n"
+    f"ATENCION_ADMIN_USUARIO=admin\nATENCION_ADMIN_CLAVE={ADMIN}\n"
+    "AUTORIZAR_USUARIO=demo.jefe.piura\nAUTORIZAR_CLAVE=demo\n"
+    "AUTORIZAR_ADMIN_USUARIO=demo.admin\nAUTORIZAR_ADMIN_CLAVE=demo\n"
+)
 (SALIDA / "amplify.env").write_text(amplify)
 
 # ---------------------------------------------------------------- resumen

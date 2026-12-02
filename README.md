@@ -55,7 +55,7 @@ y retira el vale de la lista de autorizar.
 Los cambios al código original están en **[CAMBIOS.md](CAMBIOS.md)**.
 
 ## Frontend unificado (`frontend/`)
-Una sola aplicación (Next.js 14, TypeScript) que usa los 8 servicios. Cada pantalla habla con el servicio que le corresponde:
+Una sola aplicación (Next.js 15, TypeScript) que usa los 8 servicios. Cada pantalla habla con el servicio que le corresponde:
 
 | Pantalla | Servicio(s) |
 |---|---|

@@ -29,13 +29,14 @@ const DEFECTO: Record<string, [string, string]> = {
 const NO_REENVIAR_PETICION = ["host", "origin", "referer", "connection", "content-length", "accept-encoding", "transfer-encoding", "sec-fetch-site", "sec-fetch-mode", "sec-fetch-dest"];
 const NO_REENVIAR_RESPUESTA = ["content-encoding", "content-length", "transfer-encoding", "connection", "keep-alive"];
 
-type Ctx = { params: { servicio: string; ruta: string[] } };
+type Ctx = { params: Promise<{ servicio: string; ruta: string[] }> };
 
 async function reenviar(req: NextRequest, { params }: Ctx): Promise<Response> {
-  const def = DEFECTO[params.servicio];
+  const { servicio, ruta } = await params;
+  const def = DEFECTO[servicio];
   if (!def) return Response.json({ mensaje: "Servicio desconocido." }, { status: 404 });
   const raiz = (process.env[def[0]] ?? def[1]).replace(/\/$/, "");
-  const destino = `${raiz}/${params.ruta.map(encodeURIComponent).join("/")}${req.nextUrl.search}`;
+  const destino = `${raiz}/${ruta.map(encodeURIComponent).join("/")}${req.nextUrl.search}`;
 
   const cabeceras = new Headers(req.headers);
   NO_REENVIAR_PETICION.forEach((h) => cabeceras.delete(h));
@@ -58,7 +59,7 @@ async function reenviar(req: NextRequest, { params }: Ctx): Promise<Response> {
   NO_REENVIAR_RESPUESTA.forEach((h) => salida.delete(h));
   // Si un servicio redirige, que el navegador siga dentro de este mismo sitio.
   const loc = salida.get("location");
-  if (loc?.startsWith(raiz)) salida.set("location", `/svc/${params.servicio}${loc.slice(raiz.length)}`);
+  if (loc?.startsWith(raiz)) salida.set("location", `/svc/${servicio}${loc.slice(raiz.length)}`);
   return new Response(res.status === 204 || res.status === 304 ? null : res.body, { status: res.status, headers: salida });
 }
 
