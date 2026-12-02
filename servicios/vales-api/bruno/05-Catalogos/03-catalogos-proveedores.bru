@@ -1,0 +1,19 @@
+meta {
+  name: Catálogo - Proveedores
+  type: http
+  seq: 3
+}
+
+get {
+  url: {{baseUrl}}/api/catalogos/proveedores
+  body: none
+  auth: none
+}
+
+assert {
+  res.status: eq 200
+}
+
+docs {
+  Obtiene el listado de proveedores registrados (RUC, razón social, etc.).
+}

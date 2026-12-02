@@ -1,0 +1,26 @@
+meta {
+  name: Vales de un trabajador por DNI
+  type: http
+  seq: 2
+}
+
+get {
+  url: {{baseUrl}}/api/trabajadores/40000001/vales
+  body: none
+  auth: none
+}
+
+params:query {
+  ~page: 0
+  ~size: 20
+  ~sort: fechaEmision
+  ~dir: desc
+}
+
+assert {
+  res.status: eq 200
+}
+
+docs {
+  Retorna la lista paginada de vales asignados al trabajador especificado por su DNI (ej: 40000001).
+}

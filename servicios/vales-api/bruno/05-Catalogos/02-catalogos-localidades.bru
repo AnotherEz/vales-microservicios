@@ -1,0 +1,23 @@
+meta {
+  name: Catálogo - Localidades
+  type: http
+  seq: 2
+}
+
+get {
+  url: {{baseUrl}}/api/catalogos/localidades
+  body: none
+  auth: none
+}
+
+params:query {
+  ~zonal: 01
+}
+
+assert {
+  res.status: eq 200
+}
+
+docs {
+  Obtiene el listado de localidades, con filtro opcional por código zonal.
+}

@@ -1,0 +1,19 @@
+meta {
+  name: Listar contratos
+  type: http
+  seq: 1
+}
+
+get {
+  url: {{baseUrl}}/api/contratos
+  body: none
+  auth: none
+}
+
+assert {
+  res.status: eq 200
+}
+
+docs {
+  Retorna la lista de contratos registrados en el sistema.
+}

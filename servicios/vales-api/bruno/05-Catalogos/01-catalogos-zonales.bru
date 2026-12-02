@@ -1,0 +1,19 @@
+meta {
+  name: Catálogo - Zonales
+  type: http
+  seq: 1
+}
+
+get {
+  url: {{baseUrl}}/api/catalogos/zonales
+  body: none
+  auth: none
+}
+
+assert {
+  res.status: eq 200
+}
+
+docs {
+  Obtiene el listado de zonas geográficas u operativas disponibles.
+}

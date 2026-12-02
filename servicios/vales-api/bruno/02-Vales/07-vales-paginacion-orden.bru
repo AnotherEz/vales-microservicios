@@ -1,0 +1,27 @@
+meta {
+  name: Vales con paginación y ordenamiento
+  type: http
+  seq: 7
+}
+
+get {
+  url: {{baseUrl}}/api/vales
+  body: none
+  auth: none
+}
+
+params:query {
+  page: 0
+  size: 10
+  sort: fechaEmision
+  dir: desc
+  ~estado: 0
+}
+
+assert {
+  res.status: eq 200
+}
+
+docs {
+  Consulta de vales configurando página actual, tamaño de página (máx 200) y campo de orden (fechaEmision | importe | codigoVale) con dirección (asc | desc).
+}

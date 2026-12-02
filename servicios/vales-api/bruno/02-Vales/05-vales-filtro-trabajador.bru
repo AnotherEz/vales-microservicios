@@ -1,0 +1,27 @@
+meta {
+  name: Vales por trabajador
+  type: http
+  seq: 5
+}
+
+get {
+  url: {{baseUrl}}/api/vales
+  body: none
+  auth: none
+}
+
+params:query {
+  trabajador: 40000001
+  ~sort: fechaEmision
+  ~dir: desc
+  ~page: 0
+  ~size: 20
+}
+
+assert {
+  res.status: eq 200
+}
+
+docs {
+  Filtra vales asignados a un trabajador específico mediante su número de DNI.
+}

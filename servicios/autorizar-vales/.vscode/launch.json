@@ -1,0 +1,23 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "type": "java",
+      "name": "Ejecutar Autorizar vales",
+      "request": "launch",
+      "noDebug": true,
+      "mainClass": "org.springframework.boot.loader.launch.JarLauncher",
+      "classPaths": ["${workspaceFolder}/.local/ejecucion-vscode/services-vales-v1.jar"],
+      "shortenCommandLine": "none",
+      "cwd": "${workspaceFolder}",
+      "preLaunchTask": "Vales: preparar ejecución",
+      "console": "internalConsole",
+      "internalConsoleOptions": "neverOpen",
+      "serverReadyAction": {
+        "pattern": "Vales listo en (https?://\\S+)",
+        "uriFormat": "%s",
+        "action": "openExternally"
+      }
+    }
+  ]
+}

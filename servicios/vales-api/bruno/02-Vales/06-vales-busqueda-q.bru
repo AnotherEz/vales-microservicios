@@ -1,0 +1,27 @@
+meta {
+  name: Vales por búsqueda libre (q)
+  type: http
+  seq: 6
+}
+
+get {
+  url: {{baseUrl}}/api/vales
+  body: none
+  auth: none
+}
+
+params:query {
+  q: Perez
+  ~sort: fechaEmision
+  ~dir: desc
+  ~page: 0
+  ~size: 20
+}
+
+assert {
+  res.status: eq 200
+}
+
+docs {
+  Búsqueda por texto libre (q) en código de vale, ticket, suministro o nombre del trabajador.
+}

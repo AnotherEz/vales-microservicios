@@ -1,0 +1,12 @@
+.logs/
+**/target/
+**/build/
+**/node_modules/
+**/.env
+**/.local/
+**/.gradle/
+.DS_Store
+
+# despliegue: contiene contraseñas generadas
+deploy/generado/
+**/.env.production

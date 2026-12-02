@@ -1,0 +1,19 @@
+meta {
+  name: Detalle de contrato
+  type: http
+  seq: 2
+}
+
+get {
+  url: {{baseUrl}}/api/contratos/CT-2026-01
+  body: none
+  auth: none
+}
+
+assert {
+  res.status: eq 200
+}
+
+docs {
+  Obtiene la información detallada de un contrato por su código (ej: CT-2026-01).
+}

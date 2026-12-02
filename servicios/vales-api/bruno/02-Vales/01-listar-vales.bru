@@ -1,0 +1,39 @@
+meta {
+  name: Listar vales (todos los filtros opcionales)
+  type: http
+  seq: 1
+}
+
+get {
+  url: {{baseUrl}}/api/vales
+  body: none
+  auth: none
+}
+
+params:query {
+  ~estado: 0
+  ~zonal: 01
+  ~localidad: 01
+  ~proveedor: 20100032458
+  ~contrato: CT-2026-01
+  ~trabajador: 40000001
+  ~centroCosto: 90211101
+  ~unidad: 1
+  ~ticket: TK-1001
+  ~suministro: SUM-2001
+  ~desde: 2026-01-01
+  ~hasta: 2026-12-31
+  ~q: Perez
+  ~sort: fechaEmision
+  ~dir: desc
+  ~page: 0
+  ~size: 20
+}
+
+assert {
+  res.status: eq 200
+}
+
+docs {
+  Lista paginada de vales con todos los parámetros de consulta disponibles deshabilitados por defecto.
+}

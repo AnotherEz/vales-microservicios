@@ -1,0 +1,13 @@
+**/target/
+**/node_modules/
+**/dist/
+**/out-tsc/
+**/.angular/
+.env
+.env.*
+!.env.example
+baseline.sql
+after.sql
+*.log
+*.class
+**/.idea/

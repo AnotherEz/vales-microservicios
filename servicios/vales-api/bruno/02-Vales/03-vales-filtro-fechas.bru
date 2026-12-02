@@ -1,0 +1,28 @@
+meta {
+  name: Vales por rango de fechas
+  type: http
+  seq: 3
+}
+
+get {
+  url: {{baseUrl}}/api/vales
+  body: none
+  auth: none
+}
+
+params:query {
+  desde: 2026-01-01
+  hasta: 2026-12-31
+  ~sort: fechaEmision
+  ~dir: desc
+  ~page: 0
+  ~size: 20
+}
+
+assert {
+  res.status: eq 200
+}
+
+docs {
+  Filtra vales emitidos dentro de un rango de fechas (desde / hasta con formato yyyy-MM-dd).
+}

@@ -1,0 +1,443 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Consulta de Vales - Sistema de Gestión</title>
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+
+  <div class="container">
+
+    <header class="header">
+      <div class="header-title-group">
+        <div class="header-icon" aria-hidden="true">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+            <polyline points="14 2 14 8 20 8"></polyline>
+            <line x1="16" y1="13" x2="8" y2="13"></line>
+            <line x1="16" y1="17" x2="8" y2="17"></line>
+            <polyline points="10 9 9 9 8 9"></polyline>
+          </svg>
+        </div>
+        <div>
+          <h1 class="header-title">Consulta de Vales</h1>
+          <p class="header-subtitle">Microservicio de consulta y seguimiento de vales de combustible</p>
+        </div>
+      </div>
+
+      <button id="btnHealth" class="health-badge" title="Haz clic para re-verificar estado de la API" aria-label="Estado de la API">
+        <span class="health-dot" id="healthDot"></span>
+        <span id="healthText">API: Verificando...</span>
+      </button>
+    </header>
+
+    <div id="errorBanner" class="alert-banner" role="alert" aria-live="polite">
+      <span id="errorBannerMsg">Error al consultar la API</span>
+      <button type="button" class="btn btn-secondary" style="padding: 2px 8px; font-size: 11px;" id="btnCloseError">Cerrar</button>
+    </div>
+
+    <section aria-label="Resumen por Estado">
+      <div class="summary-grid" id="summaryGrid">
+
+        <div class="summary-card" data-estado="0" tabindex="0" role="button" aria-label="Filtrar por Emitido" title="Clic para filtrar por EMITIDO">
+          <div class="summary-card-header">
+            <span class="summary-card-title">Emitidos</span>
+            <span class="summary-card-badge">0</span>
+          </div>
+          <div class="summary-card-count" id="count-0">0</div>
+          <div class="summary-card-amount" id="amount-0">S/ 0.00</div>
+          <div class="summary-card-extra" id="extra-0">0 cant. emitida</div>
+        </div>
+
+        <div class="summary-card" data-estado="1" tabindex="0" role="button" aria-label="Filtrar por Autorizado" title="Clic para filtrar por AUTORIZADO">
+          <div class="summary-card-header">
+            <span class="summary-card-title">Autorizados</span>
+            <span class="summary-card-badge">1</span>
+          </div>
+          <div class="summary-card-count" id="count-1">0</div>
+          <div class="summary-card-amount" id="amount-1">S/ 0.00</div>
+          <div class="summary-card-extra" id="extra-1">0 cant. emitida</div>
+        </div>
+
+        <div class="summary-card" data-estado="2" tabindex="0" role="button" aria-label="Filtrar por Consumido" title="Clic para filtrar por CONSUMIDO">
+          <div class="summary-card-header">
+            <span class="summary-card-title">Consumidos</span>
+            <span class="summary-card-badge">2</span>
+          </div>
+          <div class="summary-card-count" id="count-2">0</div>
+          <div class="summary-card-amount" id="amount-2">S/ 0.00</div>
+          <div class="summary-card-extra" id="extra-2">0 cant. consumida</div>
+        </div>
+
+        <div class="summary-card" data-estado="3" tabindex="0" role="button" aria-label="Filtrar por Usado" title="Clic para filtrar por USADO">
+          <div class="summary-card-header">
+            <span class="summary-card-title">Usados</span>
+            <span class="summary-card-badge">3</span>
+          </div>
+          <div class="summary-card-count" id="count-3">0</div>
+          <div class="summary-card-amount" id="amount-3">S/ 0.00</div>
+          <div class="summary-card-extra" id="extra-3">0 cant. consumida</div>
+        </div>
+
+        <div class="summary-card" data-estado="4" tabindex="0" role="button" aria-label="Filtrar por Anulado" title="Clic para filtrar por ANULADO">
+          <div class="summary-card-header">
+            <span class="summary-card-title">Anulados</span>
+            <span class="summary-card-badge">4</span>
+          </div>
+          <div class="summary-card-count" id="count-4">0</div>
+          <div class="summary-card-amount" id="amount-4">S/ 0.00</div>
+          <div class="summary-card-extra" id="extra-4">0 vales anulados</div>
+        </div>
+
+      </div>
+    </section>
+
+    <section class="filter-panel" aria-label="Filtros de búsqueda">
+      <form id="formFiltros">
+        <div class="filter-panel-title">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"></polygon>
+          </svg>
+          Filtros de Búsqueda
+        </div>
+
+        <div class="filter-grid">
+
+          <div class="form-group">
+            <label for="filtroEstado" class="form-label">Estado</label>
+            <select id="filtroEstado" name="estado" class="form-control">
+              <option value="">Todos los estados</option>
+              <option value="0">0 - EMITIDO</option>
+              <option value="1">1 - AUTORIZADO</option>
+              <option value="2">2 - CONSUMIDO</option>
+              <option value="3">3 - USADO</option>
+              <option value="4">4 - ANULADO</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="filtroZonal" class="form-label">Zonal</label>
+            <select id="filtroZonal" name="zonal" class="form-control">
+              <option value="">Todas las zonales</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="filtroLocalidad" class="form-label">Localidad</label>
+            <select id="filtroLocalidad" name="localidad" class="form-control" disabled>
+              <option value="">Seleccione una zonal primero</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="filtroProveedor" class="form-label">Proveedor</label>
+            <select id="filtroProveedor" name="proveedor" class="form-control">
+              <option value="">Todos los proveedores</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="filtroDesde" class="form-label">Desde (Emisión)</label>
+            <input type="date" id="filtroDesde" name="desde" class="form-control">
+          </div>
+
+          <div class="form-group">
+            <label for="filtroHasta" class="form-label">Hasta (Emisión)</label>
+            <input type="date" id="filtroHasta" name="hasta" class="form-control">
+          </div>
+
+          <div class="form-group span-wide">
+            <label for="filtroQ" class="form-label">Búsqueda libre (q)</label>
+            <input type="text" id="filtroQ" name="q" class="form-control" placeholder="Código de vale, ticket, suministro, trabajador...">
+          </div>
+
+        </div>
+
+        <div class="form-actions">
+
+          <button type="button" id="btnExportarCsv" class="btn btn-export" title="Descargar CSV con los registros visibles de la página actual">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+              <polyline points="7 10 12 15 17 10"></polyline>
+              <line x1="12" y1="15" x2="12" y2="3"></line>
+            </svg>
+            Exportar CSV
+          </button>
+
+          <button type="button" id="btnExportarPdf" class="btn btn-export" title="Generar PDF con los registros visibles de la página actual">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+              <polyline points="14 2 14 8 20 8"></polyline>
+            </svg>
+            Exportar PDF
+          </button>
+
+          <button type="button" id="btnLimpiar" class="btn btn-secondary">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M3 6h18"></path>
+              <path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"></path>
+              <path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"></path>
+            </svg>
+            Limpiar
+          </button>
+
+          <button type="submit" id="btnFiltrar" class="btn btn-primary">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="11" cy="11" r="8"></circle>
+              <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+            </svg>
+            Buscar Vales
+          </button>
+        </div>
+      </form>
+    </section>
+
+    <main class="table-card">
+      <div class="table-toolbar">
+        <div class="table-info" id="tableInfo">
+          Cargando registros...
+        </div>
+        <div class="table-toolbar-actions">
+          <div class="page-size-selector">
+            <label for="selectPageSize">Mostrar:</label>
+            <select id="selectPageSize">
+              <option value="10">10</option>
+              <option value="20" selected>20</option>
+              <option value="50">50</option>
+              <option value="100">100</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <div class="table-responsive">
+        <table class="data-table" id="tablaVales" aria-label="Listado de Vales">
+          <thead>
+            <tr>
+              <th scope="col">Código</th>
+              <th scope="col" class="sortable" data-sort="fechaEmision" id="thFechaEmision">
+                Fecha Emisión <span class="sort-icon" id="iconSortFecha">↕</span>
+              </th>
+              <th scope="col">Zonal / Localidad</th>
+              <th scope="col">Proveedor</th>
+              <th scope="col">Trabajador</th>
+              <th scope="col" class="text-right">Cant. Emitida</th>
+              <th scope="col" class="text-right sortable" data-sort="importe" id="thImporte">
+                Importe (S/) <span class="sort-icon" id="iconSortImporte">↕</span>
+              </th>
+              <th scope="col" class="text-center">Estado</th>
+              <th scope="col" class="text-center">Detalle</th>
+            </tr>
+          </thead>
+          <tbody id="tablaBody">
+
+          </tbody>
+        </table>
+      </div>
+
+      <div id="loadingIndicator" class="loading-state" style="display: none;" aria-live="polite">
+        <div class="spinner"></div>
+        <p>Consultando vales en la API...</p>
+      </div>
+
+      <div id="emptyIndicator" class="empty-state" style="display: none;">
+        <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="margin-bottom: 8px; opacity: 0.6;">
+          <circle cx="11" cy="11" r="8"></circle>
+          <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+        </svg>
+        <p>No se encontraron vales con los filtros seleccionados.</p>
+      </div>
+
+      <div class="pagination-bar">
+        <div class="table-info" id="paginationStatus">
+          Página 1 de 1
+        </div>
+        <nav class="pagination-controls" aria-label="Navegación de páginas">
+          <button type="button" class="page-btn" id="btnPageFirst" title="Primera página" aria-label="Primera página">«</button>
+          <button type="button" class="page-btn" id="btnPagePrev" title="Página anterior" aria-label="Página anterior">‹</button>
+          <span style="font-size: 12px; margin: 0 4px; font-weight: 600;" id="pageIndicatorText">1 / 1</span>
+          <button type="button" class="page-btn" id="btnPageNext" title="Página siguiente" aria-label="Página siguiente">›</button>
+          <button type="button" class="page-btn" id="btnPageLast" title="Última página" aria-label="Última página">»</button>
+        </nav>
+      </div>
+    </main>
+
+  </div>
+
+  <dialog id="modalDetalle" aria-labelledby="modalTitulo">
+    <div class="modal-layout">
+
+      <div class="modal-header">
+        <div class="modal-title-group">
+          <h2 class="modal-title" id="modalTitulo">Vale</h2>
+          <span id="modalBadgeEstado" class="status-badge">—</span>
+        </div>
+        <button type="button" class="modal-close-btn" id="btnCerrarModalX" aria-label="Cerrar ventana emergente">✕</button>
+      </div>
+
+      <div class="modal-body">
+
+        <div id="modalLoading" class="loading-state" style="display: none;">
+          <div class="spinner"></div>
+          <p>Cargando información completa del vale...</p>
+        </div>
+
+        <div id="modalContent" style="display: flex; flex-direction: column; gap: 14px;">
+
+          <div class="detail-section">
+            <h3 class="detail-section-title">Identificación y Registro</h3>
+            <div class="detail-grid">
+              <div class="detail-item">
+                <span class="detail-label">Código de Vale:</span>
+                <span class="detail-val val-code highlight" id="detCodigoVale">—</span>
+              </div>
+              <div class="detail-item">
+                <span class="detail-label">Fecha de Emisión:</span>
+                <span class="detail-val" id="detFechaEmision">—</span>
+              </div>
+              <div class="detail-item">
+                <span class="detail-label">Ticket:</span>
+                <span class="detail-val" id="detTicket">—</span>
+              </div>
+              <div class="detail-item">
+                <span class="detail-label">Id Suministro:</span>
+                <span class="detail-val" id="detIdSuministro">—</span>
+              </div>
+              <div class="detail-item">
+                <span class="detail-label">Usuario Emisor:</span>
+                <span class="detail-val" id="detUsuario">—</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="detail-section">
+            <h3 class="detail-section-title">Trabajador y Asignación Móvil</h3>
+            <div class="detail-grid">
+              <div class="detail-item">
+                <span class="detail-label">DNI Trabajador:</span>
+                <span class="detail-val" id="detDniTrabajador">—</span>
+              </div>
+              <div class="detail-item">
+                <span class="detail-label">Nombre del Trabajador:</span>
+                <span class="detail-val" id="detTrabajador">—</span>
+              </div>
+              <div class="detail-item">
+                <span class="detail-label">Centro de Costo:</span>
+                <span class="detail-val" id="detCentroCosto">—</span>
+              </div>
+              <div class="detail-item">
+                <span class="detail-label">Unidad Móvil:</span>
+                <span class="detail-val" id="detUnidad">—</span>
+              </div>
+              <div class="detail-item">
+                <span class="detail-label">Placa de Vehículo:</span>
+                <span class="detail-val" id="detPlaca">—</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="detail-section">
+            <h3 class="detail-section-title">Proveedor y Ubicación</h3>
+            <div class="detail-grid">
+              <div class="detail-item">
+                <span class="detail-label">Proveedor (RUC / Nombre):</span>
+                <span class="detail-val" id="detProveedor">—</span>
+              </div>
+              <div class="detail-item">
+                <span class="detail-label">Nro. de Contrato:</span>
+                <span class="detail-val" id="detNroContrato">—</span>
+              </div>
+              <div class="detail-item">
+                <span class="detail-label">Zonal:</span>
+                <span class="detail-val" id="detZonal">—</span>
+              </div>
+              <div class="detail-item">
+                <span class="detail-label">Localidad:</span>
+                <span class="detail-val" id="detLocalidad">—</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="detail-section">
+            <h3 class="detail-section-title">Cantidades y Valores Económicos</h3>
+            <div class="detail-grid">
+              <div class="detail-item">
+                <span class="detail-label">Cantidad Emitida:</span>
+                <span class="detail-val" id="detCantidadEmitida">—</span>
+              </div>
+              <div class="detail-item">
+                <span class="detail-label">Precio Contrato:</span>
+                <span class="detail-val" id="detPrecioContrato">—</span>
+              </div>
+              <div class="detail-item">
+                <span class="detail-label">Cantidad Consumida:</span>
+                <span class="detail-val" id="detCantidadConsumida">—</span>
+              </div>
+              <div class="detail-item">
+                <span class="detail-label">Precio Real:</span>
+                <span class="detail-val" id="detPrecioReal">—</span>
+              </div>
+              <div class="detail-item">
+                <span class="detail-label">Importe Total:</span>
+                <span class="detail-val highlight" style="font-size: 15px;" id="detImporte">—</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="detail-section">
+            <h3 class="detail-section-title">Trazabilidad y Liquidación</h3>
+            <div class="detail-grid">
+              <div class="detail-item">
+                <span class="detail-label">Fecha de Autorización:</span>
+                <span class="detail-val" id="detFechaAutorizacion">—</span>
+              </div>
+              <div class="detail-item">
+                <span class="detail-label">Fecha de Consumo:</span>
+                <span class="detail-val" id="detFechaConsumo">—</span>
+              </div>
+              <div class="detail-item">
+                <span class="detail-label">Fecha de Anulación:</span>
+                <span class="detail-val danger" id="detFechaAnulacion">—</span>
+              </div>
+              <div class="detail-item">
+                <span class="detail-label">Código Factura:</span>
+                <span class="detail-val" id="detCodigoFactura">—</span>
+              </div>
+              <div class="detail-item">
+                <span class="detail-label">Estado Comprobante:</span>
+                <span class="detail-val" id="detEstadoComprobante">—</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="detail-section">
+            <h3 class="detail-section-title">Observaciones</h3>
+            <div style="display: flex; flex-direction: column; gap: 8px;">
+              <div class="detail-item">
+                <span class="detail-label">Observación General:</span>
+                <span class="detail-val" id="detObservacion" style="white-space: pre-wrap;">—</span>
+              </div>
+              <div class="detail-item" id="boxObservacionAnulacion" style="display: none;">
+                <span class="detail-label danger">Motivo / Observación de Anulación:</span>
+                <span class="detail-val danger" id="detObservacionAnulacion" style="white-space: pre-wrap;">—</span>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" id="btnCerrarModal">Cerrar</button>
+      </div>
+
+    </div>
+  </dialog>
+
+  <script src="js/lib/jspdf.umd.min.js"></script>
+  <script src="js/lib/jspdf.plugin.autotable.min.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

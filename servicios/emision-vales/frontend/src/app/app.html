@@ -1,0 +1,63 @@
+<header class="cabecera">
+  <div class="barra">
+    <div class="identidad"><span class="marca-icono" aria-hidden="true">V</span><div><strong>Vales</strong><small>Gestión de emisión</small></div></div>
+    <div class="barra-derecha"><span class="punto" aria-hidden="true"></span> Emisión de vales</div>
+  </div>
+</header>
+
+<main class="contenedor">
+  <div class="miga">Inicio <span aria-hidden="true">/</span> <strong>Vales</strong></div>
+  @if (vista === 'formulario') { <button class="volver-lista" type="button" (click)="volver()" [disabled]="enviando"><span aria-hidden="true">←</span> Volver a la lista</button> }
+  <div class="titulo"><div><span class="eyebrow">GESTIÓN DE VALES</span><h1>{{ vista === 'lista' ? 'Vales emitidos' : (codigoEdicion ? 'Editar vale' : 'Emitir vale') }}</h1><p>{{ vista === 'lista' ? 'Consulta los vales registrados y actualiza sus datos.' : 'Completa los datos necesarios para el vale.' }}</p></div><div class="titulo-icono" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M5 3.75h11l3 3V20.25H5z"/><path d="M15.75 3.75v3.5H19M8 11h8M8 14.5h8M8 18h5"/></svg></div></div>
+
+  @if (error) { <div class="aviso error" role="alert"><strong>No fue posible continuar.</strong> {{ error }} @if (!catalogos && !cargando) { <button type="button" class="enlace" (click)="cargarCatalogos()">Reintentar</button> }</div> }
+  @if (mensaje) { <div class="aviso exito" role="status"><strong>Registro completado.</strong> {{ mensaje }}</div> }
+  @if (vista === 'lista') {
+    <section class="tabla-tarjeta">
+      <div class="tabla-cabecera"><div><h2>Lista de vales</h2><p>Información registrada en el sistema.</p></div><button class="boton-primario" type="button" (click)="nuevo()">+ Nuevo vale</button></div>
+      @if (errorVales) { <div class="aviso error" role="alert">{{ errorVales }} <button type="button" class="enlace" (click)="cargarVales()">Reintentar</button></div> }
+      @if (cargandoVales) { <div class="vacio" role="status">Cargando vales…</div> }
+      @else if (!errorVales && vales.length === 0) { <div class="vacio">Todavía no hay vales registrados.</div> }
+      @else if (!errorVales) {
+        <div class="tabla-desplazable"><table><thead><tr><th>Código</th><th>Fecha de emisión</th><th>Proveedor</th><th>Trabajador</th><th>Estado</th><th><span class="solo-lectores">Acciones</span></th></tr></thead><tbody>
+          @for (vale of vales; track vale.codigo) { <tr><td class="codigo">{{ vale.codigo }}</td><td>{{ vale.fechaEmision | date:'dd/MM/yyyy HH:mm' }}</td><td>{{ vale.proveedor || vale.codigoProveedor }}</td><td>{{ vale.trabajador || vale.codigoTrabajador }}</td><td><span class="estado">{{ vale.estadoDescripcion || (vale.estadoCodigo == null ? 'Sin estado' : 'Código ' + vale.estadoCodigo) }}</span></td><td><button type="button" class="boton-editar" (click)="editar(vale)" [attr.aria-label]="'Editar vale ' + vale.codigo">Editar</button></td></tr> }
+        </tbody></table></div>
+      }
+    </section>
+  }
+  @if (vista === 'formulario' && cargando) { <div class="cargando" role="status"><span class="cargando-icono" aria-hidden="true"></span> Cargando datos para la emisión…</div> }
+
+  @if (vista === 'formulario' && catalogos; as datos) {
+    <div class="distribucion">
+      <form #formulario="ngForm" (ngSubmit)="emitir(formulario)" class="formulario">
+        <div class="formulario-cabecera"><div><h2>{{ codigoEdicion ? 'Editando ' + codigoEdicion : 'Datos del vale' }}</h2><p>Completa los campos del vale.</p></div><span class="nota"><b>*</b> Campos obligatorios</span></div>
+        @if (datos.trabajadores.length === 0) { <div class="aviso error" role="alert">No hay trabajadores registrados. Es necesario registrar uno antes de emitir.</div> }
+
+        <section class="grupo"><div class="grupo-titulo"><span class="numero">01</span><div><h3>Información principal</h3><p>Selecciona la ubicación y las personas relacionadas.</p></div></div>
+          <div class="campos">
+            <label><span class="etiqueta">Zonal <b>*</b></span><select name="zonal" [(ngModel)]="solicitud.codigoZonal" (ngModelChange)="solicitud.codigoLocalidad = ''" required><option value="">Selecciona una zonal</option>@for (item of datos.zonales; track item.codigo) { <option [value]="item.codigo">{{ item.descripcion }}</option> }</select></label>
+            <label><span class="etiqueta">Localidad <b>*</b></span><select name="localidad" [(ngModel)]="solicitud.codigoLocalidad" required [disabled]="!solicitud.codigoZonal"><option value="">Selecciona una localidad</option>@for (item of datos.localidades; track item.codigo) { @if (item.codigoZonal === solicitud.codigoZonal) { <option [value]="item.codigo">{{ item.descripcion }}</option> } }</select></label>
+            <label><span class="etiqueta">Proveedor <b>*</b></span><select name="proveedor" [(ngModel)]="solicitud.codigoProveedor" (ngModelChange)="solicitud.contrato = ''" required><option value="">Selecciona un proveedor</option>@for (item of datos.proveedores; track item.codigo) { <option [value]="item.codigo">{{ item.descripcion }} — {{ item.codigo }}</option> }</select></label>
+            <label><span class="etiqueta">Trabajador <b>*</b></span><select name="trabajador" [(ngModel)]="solicitud.codigoTrabajador" required><option value="">Selecciona un trabajador</option>@for (item of datos.trabajadores; track item.codigo) { <option [value]="item.codigo">{{ item.descripcion }} — {{ item.codigo }}</option> }</select></label>
+          </div>
+        </section>
+
+        <section class="grupo"><div class="grupo-titulo"><span class="numero">02</span><div><h3>Detalle del vale</h3><p>Añade la información complementaria que corresponda.</p></div><span class="opcional">Opcional</span></div>
+          <div class="campos">
+            <label><span class="etiqueta">Contrato</span><select name="contrato" [(ngModel)]="solicitud.contrato" [disabled]="!solicitud.codigoProveedor"><option value="">Sin contrato</option>@for (item of datos.contratos; track item.codigo) { @if (item.codigoProveedor === solicitud.codigoProveedor) { <option [value]="item.codigo">{{ item.descripcion }}</option> } }</select></label>
+            <label><span class="etiqueta">Código de suministro</span><input name="suministro" [(ngModel)]="solicitud.suministro" maxlength="15" placeholder="Ingresa el código"></label>
+            <label><span class="etiqueta">Cantidad</span><input type="number" name="cantidad" [(ngModel)]="solicitud.cantidad" step="0.01" placeholder="0.00"></label>
+            <label><span class="etiqueta">Precio</span><input type="number" name="precio" [(ngModel)]="solicitud.precio" step="0.01" placeholder="0.00"></label>
+            <label><span class="etiqueta">Centro de costo</span><select name="centroCosto" [(ngModel)]="solicitud.centroCosto"><option value="">Sin centro de costo</option>@for (item of datos.centrosCosto; track item.codigo) { <option [value]="item.codigo">{{ item.descripcion }}</option> }</select></label>
+            <label><span class="etiqueta">Unidad</span><select name="unidad" [(ngModel)]="solicitud.unidad"><option [ngValue]="null">Sin unidad</option>@for (item of datos.unidades; track item.codigo) { <option [ngValue]="+item.codigo">{{ item.descripcion }}</option> }</select></label>
+            <label><span class="etiqueta">Usuario</span><input name="usuario" [(ngModel)]="solicitud.usuario" maxlength="8" placeholder="Código de usuario"></label>
+            <label class="ancho"><span class="etiqueta">Observación</span><textarea name="observacion" [(ngModel)]="solicitud.observacion" rows="3" placeholder="Añade una observación para este vale"></textarea></label>
+          </div>
+        </section>
+        <div class="acciones"><button type="submit" [disabled]="formulario.invalid || enviando || datos.trabajadores.length === 0">{{ enviando ? 'Guardando…' : (codigoEdicion ? 'Guardar cambios' : 'Emitir vale') }} <span aria-hidden="true">→</span></button></div>
+      </form>
+
+      <aside class="ayuda"><div class="ayuda-icono" aria-hidden="true">i</div><h2>Antes de emitir</h2><p>Completa la información principal y agrega los detalles que necesites.</p><div class="ayuda-linea"></div><h3>Código automático</h3><p>El código y la fecha se asignan al registrar el vale.</p><div class="ejemplo"><span>FORMATO DEL CÓDIGO</span><strong>0001-15-10-2026</strong></div></aside>
+    </div>
+  }
+</main>

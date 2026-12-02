@@ -1,0 +1,9 @@
+.env
+.env.*
+!/.env.example
+/.local/
+/backend/target/
+/.github/modernize/
+*.log
+*.[mM][dD]
+!/README.md

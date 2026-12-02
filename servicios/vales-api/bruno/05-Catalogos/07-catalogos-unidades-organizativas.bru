@@ -1,0 +1,19 @@
+meta {
+  name: Catálogo - Unidades Organizativas
+  type: http
+  seq: 7
+}
+
+get {
+  url: {{baseUrl}}/api/catalogos/unidades-organizativas
+  body: none
+  auth: none
+}
+
+assert {
+  res.status: eq 200
+}
+
+docs {
+  Obtiene el listado maestro de unidades organizativas.
+}

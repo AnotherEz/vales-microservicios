@@ -1,0 +1,83 @@
+SERVICIO B — ATENCIÓN DE VALES DE COMBUSTIBLE
+Curso: Sistemas Orientados a Servicios (UNP)
+
+INTEGRANTES
+- MIGUEL ANGEL BANCES COTRINA
+- JUAN CARLOS CHERO SANDOVAL
+- CARRASCO CRISANTO CRISTOPHER
+
+¿QUÉ HACE EL SERVICIO?
+El Servicio B permite que el operador de un grifo consulte los vales de
+combustible AUTORIZADOS de su proveedor y registre la atención (consumo):
+galones entregados, precio real y ticket. El sistema calcula el importe y
+cambia el vale a CONSUMIDO.
+
+No emite, autoriza, anula, factura ni genera PDF. Eso corresponde a otros
+servicios del sistema. La base de datos PostgreSQL y su esquema fueron
+definidos por el profesor.
+
+REQUISITOS
+- JDK 21 (Java 21). Verificar con: java -version
+- No se necesita PostgreSQL para la demo: usa una base H2 local.
+- No se necesita instalar Gradle: el proyecto incluye Gradle Wrapper.
+
+CÓMO EJECUTARLO
+Opción A: con Gradle Wrapper (recomendada)
+
+  Linux/macOS:
+    chmod +x gradlew
+    ./gradlew bootRun
+
+  Windows PowerShell:
+    .\gradlew.bat bootRun
+
+Opción B: con el JAR incluido
+
+  Linux/macOS:
+    java -jar dist/vales-atencion-1.0.0.jar
+
+  Windows:
+    java -jar dist\vales-atencion-1.0.0.jar
+
+Luego abrir en el navegador:
+
+  http://127.0.0.1:8080/login.html
+
+Usuario:     operador
+Contraseña:  demo1234
+
+La demo crea 100 vales simulados (98 del proveedor del operador) y guarda
+los datos en la carpeta data/. Se puede reiniciar la demo renombrando esa
+carpeta.
+
+PRUEBAS
+  Linux/macOS:   ./gradlew check bootJar
+  Windows:       .\gradlew.bat check bootJar
+
+El proyecto incluye pruebas de integración para las dos variantes de tabla
+(vales y logis_vales), verificaciones de dominio y pruebas del frontend MVC.
+
+BASE DE DATOS REAL (PostgreSQL)
+El perfil postgres no crea tablas ni carga datos simulados. Configurar las
+variables de entorno indicadas en configuracion.env.example:
+
+  SPRING_PROFILES_ACTIVE=postgres
+  DB_URL=jdbc:postgresql://localhost:5432/vales
+  DB_USER=...
+  DB_PASSWORD=...
+  OPERADOR_PASSWORD=...
+  VALE_TABLE=vales        (o logis_vales)
+
+No ejecutar demo-schema.sql sobre la base administrativa.
+
+DOCUMENTACIÓN
+- README.md
+- docs/API.md
+- docs/ARQUITECTURA_MVC.md
+- docs/BASE_DE_DATOS.md
+- docs/VERIFICACION.md
+- docs/indices-recomendados.sql (revisar antes de aplicar)
+- AGENTS.md
+
+El ZIP incluye el código fuente, documentación, pruebas, Gradle Wrapper y
+el JAR ejecutable en dist/.

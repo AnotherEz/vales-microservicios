@@ -1,0 +1,19 @@
+meta {
+  name: Catálogo - Unidades
+  type: http
+  seq: 5
+}
+
+get {
+  url: {{baseUrl}}/api/catalogos/unidades
+  body: none
+  auth: none
+}
+
+assert {
+  res.status: eq 200
+}
+
+docs {
+  Obtiene el listado de unidades móviles o vehiculares registradas.
+}

@@ -1,0 +1,19 @@
+meta {
+  name: Catálogo - Estados
+  type: http
+  seq: 6
+}
+
+get {
+  url: {{baseUrl}}/api/catalogos/estados
+  body: none
+  auth: none
+}
+
+assert {
+  res.status: eq 200
+}
+
+docs {
+  Obtiene el listado maestro de estados de vales (0: EMITIDO, 1: AUTORIZADO, 2: CONSUMIDO, 3: USADO, 4: ANULADO).
+}

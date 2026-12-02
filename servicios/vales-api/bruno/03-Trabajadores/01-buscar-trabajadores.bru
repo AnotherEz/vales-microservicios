@@ -1,0 +1,23 @@
+meta {
+  name: Buscar trabajadores
+  type: http
+  seq: 1
+}
+
+get {
+  url: {{baseUrl}}/api/trabajadores
+  body: none
+  auth: none
+}
+
+params:query {
+  ~q: 40000001
+}
+
+assert {
+  res.status: eq 200
+}
+
+docs {
+  Busca trabajadores por coincidencia de texto libre en DNI o nombre completo. Devuelve un array de trabajadores.
+}

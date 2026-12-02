@@ -1,0 +1,27 @@
+meta {
+  name: Vales por estado
+  type: http
+  seq: 2
+}
+
+get {
+  url: {{baseUrl}}/api/vales
+  body: none
+  auth: none
+}
+
+params:query {
+  estado: 0
+  ~sort: fechaEmision
+  ~dir: desc
+  ~page: 0
+  ~size: 20
+}
+
+assert {
+  res.status: eq 200
+}
+
+docs {
+  Filtra vales por su estado (0: EMITIDO, 1: AUTORIZADO, 2: CONSUMIDO, 3: USADO, 4: ANULADO).
+}

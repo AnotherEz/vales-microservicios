@@ -1,0 +1,25 @@
+# AWS Amplify Hosting (Next.js con SSR). El repositorio es un monorepo: la app está en frontend/.
+# En Amplify: Environment variables -> las SVC_* (ver deploy/generado/amplify.env) y AMPLIFY_MONOREPO_APP_ROOT=frontend.
+version: 1
+applications:
+  - appRoot: frontend
+    frontend:
+      phases:
+        preBuild:
+          commands:
+            - nvm use 20 || true
+            - npm ci --no-audit --no-fund
+        build:
+          commands:
+            # El código del servidor lee SVC_* al atender cada petición; Amplify no pasa las variables de la consola
+            # al servidor en ejecución, así que se escriben en .env.production, que Next sí carga.
+            - env | grep -E '^SVC_' >> .env.production || true
+            - npm run build
+      artifacts:
+        baseDirectory: .next
+        files:
+          - '**/*'
+      cache:
+        paths:
+          - node_modules/**/*
+          - .next/cache/**/*

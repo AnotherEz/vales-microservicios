@@ -1,0 +1,27 @@
+meta {
+  name: Vales por proveedor
+  type: http
+  seq: 4
+}
+
+get {
+  url: {{baseUrl}}/api/vales
+  body: none
+  auth: none
+}
+
+params:query {
+  proveedor: 20100032458
+  ~sort: fechaEmision
+  ~dir: desc
+  ~page: 0
+  ~size: 20
+}
+
+assert {
+  res.status: eq 200
+}
+
+docs {
+  Filtra vales asociados a un proveedor específico mediante su número de RUC.
+}

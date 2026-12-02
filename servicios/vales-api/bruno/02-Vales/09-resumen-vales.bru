@@ -1,0 +1,26 @@
+meta {
+  name: Resumen de vales
+  type: http
+  seq: 9
+}
+
+get {
+  url: {{baseUrl}}/api/vales/resumen
+  body: none
+  auth: none
+}
+
+params:query {
+  ~desde: 2026-01-01
+  ~hasta: 2026-12-31
+  ~zonal: 01
+  ~proveedor: 20100032458
+}
+
+assert {
+  res.status: eq 200
+}
+
+docs {
+  Obtiene el resumen consolidado de vales agrupados por estado (cantidad, importe total, emitido y consumido), con filtros opcionales de fecha, zonal y proveedor.
+}
