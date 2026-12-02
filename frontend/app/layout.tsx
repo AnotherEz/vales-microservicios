@@ -3,6 +3,10 @@ import { Bricolage_Grotesque, IBM_Plex_Mono, Instrument_Sans } from "next/font/g
 import "./globals.css";
 import { Shell } from "@/components/Shell";
 
+// En Amplify una pantalla pre-generada contesta con HTML completo también cuando Next pide solo el cambio de módulo,
+// y el navegador recarga toda la web (se pierde lo ya cargado). Generadas en el servidor responden bien.
+export const dynamic = "force-dynamic";
+
 const sans = Instrument_Sans({ subsets: ["latin"], weight: ["400", "500", "600", "700"], variable: "--font-body", display: "swap" });
 const head = Bricolage_Grotesque({ subsets: ["latin"], weight: ["600", "700", "800"], variable: "--font-head", display: "swap" });
 const mono = IBM_Plex_Mono({ subsets: ["latin"], weight: ["400", "500", "600"], variable: "--font-plex-mono", display: "swap" });
