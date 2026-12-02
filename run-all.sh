@@ -39,9 +39,11 @@ VALES_DB_MIGRATION_USER=vales_v1_owner
 VALES_DB_MIGRATION_PASSWORD=local_owner
 ENV
                ;;
-    atencion)  E+=(PORT=$port SPRING_PROFILES_ACTIVE=postgres DB_URL=$JDBC DB_USER=$PGUSER_ DB_PASSWORD=$PGPASS_ OPERADOR_PASSWORD=demo1234 VALE_TABLE=vales) ;;
+    atencion)  E+=(PORT=$port SPRING_PROFILES_ACTIVE=postgres DB_URL=$JDBC DB_USER=$PGUSER_ DB_PASSWORD=$PGPASS_ OPERADOR_PASSWORD=demo1234 ADMIN_PASSWORD=demo1234 VALE_TABLE=vales) ;;
     factura)   E+=(SERVER_PORT=$port DB_URL=$JDBC DB_USERNAME=$PGUSER_ DB_PASSWORD=$PGPASS_) ;;
-    pdf)       E+=(SERVER_PORT=$port DB_URL=$JDBC DB_USER=$PGUSER_ DB_PASSWORD=$PGPASS_) ;;
+    pdf)       # QR_SECRETO firma el QR del vale: debe ser el mismo que usa el frontend (frontend/.env.local); sin él ambos usan el de desarrollo
+               local QRS="${QR_SECRETO:-$(grep -E '^QR_SECRETO=' "$ROOT/frontend/.env.local" 2>/dev/null | head -1 | cut -d= -f2-)}"
+               E+=(SERVER_PORT=$port DB_URL=$JDBC DB_USER=$PGUSER_ DB_PASSWORD=$PGPASS_ QR_SECRETO="$QRS") ;;
     api)       E+=(SERVER_PORT=$port DB_HOST=$PGHOST_ DB_PORT=$PGPORT_ DB_NAME=$PGDB_ DB_USER=$PGUSER_ DB_PASSWORD=$PGPASS_
                    SPRING_FLYWAY_BASELINE_ON_MIGRATE=true SPRING_FLYWAY_BASELINE_VERSION=3) ;;
     consulta)  E+=(PORT=$port DB_URL=$JDBC DB_USER=$PGUSER_ DB_PASSWORD=$PGPASS_) ;;
@@ -65,5 +67,8 @@ case "${1:-start}" in
   status) for s in "${SERVICIOS[@]}"; do IFS='|' read -r n port _ <<<"$s"
             c=$(curl -s -o /dev/null -w '%{http_code}' --max-time 2 "http://localhost:$port/" 2>/dev/null); echo "  $n :$port  http=$c"; done
           c=$(curl -s -o /dev/null -w '%{http_code}' --max-time 2 "http://localhost:$FRONT_PORT/" 2>/dev/null); echo "  front :$FRONT_PORT  http=$c" ;;
+  front-prod) # Modo producción: compila una vez y sirve rápido (sin compilar cada pantalla al abrirla). Sustituye al modo desarrollo.
+          [ -f "$L/front.pid" ] && kill "$(cat "$L/front.pid")" 2>/dev/null; sleep 1
+          cd "$ROOT/frontend" || exit 1; npx next build && { nohup npx next start -p $FRONT_PORT > "$L/front.log" 2>&1 & echo $! > "$L/front.pid"; echo "  front (producción) -> :$FRONT_PORT"; } ;;
   front)  front_start ;;
 esac

@@ -13,10 +13,17 @@ public class SecurityConfig {
     @Bean Clock clock() { return Clock.system(ZoneId.of("America/Lima")); }
     @Bean PasswordEncoder encoder() { return new BCryptPasswordEncoder(); }
     @Bean UserDetailsService users(PasswordEncoder encoder, @Value("${app.operador.usuario}") String usuario,
-        @Value("${app.operador.password}") String password, @Value("${app.operador.ruc}") String ruc) {
+        @Value("${app.operador.password}") String password, @Value("${app.operador.ruc}") String ruc,
+        @Value("${app.admin.usuario}") String adminUsuario, @Value("${app.admin.password}") String adminPassword) {
         if(!usuario.matches("[A-Za-z0-9]{1,8}") || !ruc.matches("[0-9]{11}") || password.length()<8)
             throw new IllegalArgumentException("Revise usuario (1-8 alfanuméricos), RUC (11 dígitos) y contraseña (mínimo 8).");
-        return new InMemoryUserDetailsManager(User.withUsername(usuario).password(encoder.encode(password)).roles("GRIFO").build());
+        var grifo=User.withUsername(usuario).password(encoder.encode(password)).roles("GRIFO").build();
+        // Administrador: atiende en nombre de cualquier grifo. Solo existe si se configura su contraseña.
+        if(adminPassword.isBlank()) return new InMemoryUserDetailsManager(grifo);
+        if(!adminUsuario.matches("[A-Za-z0-9]{1,8}") || adminPassword.length()<8 || adminUsuario.equals(usuario))
+            throw new IllegalArgumentException("Revise el usuario del administrador (1-8 alfanuméricos, distinto del operador) y su contraseña (mínimo 8).");
+        return new InMemoryUserDetailsManager(grifo,
+            User.withUsername(adminUsuario).password(encoder.encode(adminPassword)).roles("GRIFO","ADMIN").build());
     }
     @Bean SecurityFilterChain security(HttpSecurity http) throws Exception {
         http.authorizeHttpRequests(a->a.requestMatchers("/login.html","/js/**","/style.css","/api/csrf","/favicon.svg","/error","/actuator/health","/actuator/health/**").permitAll()

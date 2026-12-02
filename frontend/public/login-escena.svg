@@ -1,0 +1,80 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 260" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+<defs>
+  <linearGradient id="sol" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#FFE595"/><stop offset="1" stop-color="#FF8D4E"/></linearGradient>
+  <radialGradient id="halo"><stop stop-color="#FFB46B" stop-opacity=".6"/><stop offset="1" stop-color="#FFB46B" stop-opacity="0"/></radialGradient>
+  <linearGradient id="llama" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#FFC93C"/><stop offset=".55" stop-color="#FF8A30"/><stop offset="1" stop-color="#F0386A"/></linearGradient>
+  <linearGradient id="haz" x1="0" y1="0" x2="1" y2="0"><stop stop-color="#FFD27A" stop-opacity=".5"/><stop offset="1" stop-color="#FFD27A" stop-opacity="0"/></linearGradient>
+</defs>
+<style>
+  .sol { animation: sube 2.6s cubic-bezier(.23,1,.32,1) both; }
+  @keyframes sube { from { transform: translateY(54px); opacity: 0; } }
+  .halo { animation: late 5s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+  @keyframes late { 0%,100% { transform: scale(1); opacity: .9; } 50% { transform: scale(1.08); opacity: 1; } }
+  .camion { animation: llega 3.4s cubic-bezier(.23,1,.32,1) .6s both; }
+  @keyframes llega { from { transform: translateX(-380px); } }
+  .rueda { transform-box: fill-box; transform-origin: center; animation: gira 3.4s cubic-bezier(.23,1,.32,1) .6s both; }
+  @keyframes gira { from { transform: rotate(-900deg); } }
+  .raya { animation: ruta 1.1s linear infinite; }
+  @keyframes ruta { to { stroke-dashoffset: -40; } }
+  .luz { animation: parpadeo 3.2s ease-in-out infinite; }
+  @keyframes parpadeo { 0%,100% { opacity: .75; } 50% { opacity: 1; } }
+  .haz { animation: parpadeo 3.2s ease-in-out 1.2s infinite; }
+  .bomba, .cartel { animation: entra 900ms cubic-bezier(.23,1,.32,1) .3s both; }
+  .cartel { animation-delay: .5s; }
+  @keyframes entra { from { transform: translateY(18px); opacity: 0; } }
+  @media (prefers-reduced-motion: reduce) { * { animation: none !important; } }
+</style>
+
+<circle class="halo" cx="530" cy="150" r="140" fill="url(#halo)"/>
+<circle class="sol" cx="530" cy="152" r="58" fill="url(#sol)"/>
+
+<path d="M0 172C80 132 160 154 240 142C340 127 420 168 530 152C610 140 670 152 720 142V260H0Z" fill="#8A2250" opacity=".75"/>
+<path d="M0 204C100 178 190 198 300 188C420 177 520 203 720 185V260H0Z" fill="#5A1537"/>
+
+<g class="cartel">
+  <rect x="259" y="106" width="5" height="92" rx="2" fill="#E8C9C0"/>
+  <rect x="238" y="82" width="48" height="38" rx="8" fill="#FFF1E6"/>
+  <path d="M262 90c3 4 8 7 8 12 0 4-3 7-8 7s-8-3-8-7c0-2 2-4 3-6 1 2 2 3 4 3-1-4-1-7 1-9z" fill="url(#llama)"/>
+  <rect x="246" y="112" width="32" height="3" rx="1.5" fill="#F0486C" opacity=".55"/>
+</g>
+
+<g class="bomba">
+  <rect x="48" y="130" width="196" height="12" rx="4" fill="#FFEBDD"/>
+  <rect x="56" y="142" width="180" height="3" rx="1.5" fill="#FFC24D" class="luz"/>
+  <rect x="66" y="145" width="7" height="55" fill="#E8C9C0"/>
+  <rect x="215" y="145" width="7" height="55" fill="#E8C9C0"/>
+  <g>
+    <rect x="100" y="156" width="28" height="44" rx="5" fill="#F0486C"/>
+    <rect x="106" y="162" width="16" height="11" rx="2.5" fill="#FFF1D6"/>
+    <rect x="106" y="178" width="16" height="3" rx="1.5" fill="#FFD3DA"/>
+    <path d="M128 172c9 0 11 8 10 20" fill="none" stroke="#FFEBDD" stroke-width="2.6" stroke-linecap="round"/>
+  </g>
+  <g>
+    <rect x="168" y="156" width="28" height="44" rx="5" fill="#FF8A3D"/>
+    <rect x="174" y="162" width="16" height="11" rx="2.5" fill="#FFF1D6"/>
+    <rect x="174" y="178" width="16" height="3" rx="1.5" fill="#FFE2B8"/>
+    <path d="M196 172c9 0 11 8 10 20" fill="none" stroke="#FFEBDD" stroke-width="2.6" stroke-linecap="round"/>
+  </g>
+</g>
+
+<rect y="198" width="720" height="62" fill="#2E0C1D"/>
+<rect y="198" width="720" height="6" fill="#6A1D40"/>
+<line class="raya" x1="-40" y1="236" x2="760" y2="236" stroke="#FFC24D" stroke-width="3" stroke-dasharray="22 18" stroke-linecap="round" opacity=".85"/>
+
+<g class="camion">
+  <path class="haz" d="M566 214L700 196V240L566 224Z" fill="url(#haz)"/>
+  <rect x="338" y="214" width="236" height="9" rx="3" fill="#3A1226"/>
+  <rect x="338" y="168" width="176" height="48" rx="24" fill="#FFF1E6"/>
+  <path d="M356 192H496" stroke="#FFC24D" stroke-width="5" stroke-linecap="round"/>
+  <path d="M424 176c4 5 10 9 10 15 0 5-4 9-10 9s-10-4-10-9c0-3 2-5 4-8 1 2 3 4 5 4-1-5-1-8 1-11z" fill="url(#llama)"/>
+  <path d="M520 184h26q6 0 9 5l16 21q2 3 2 6v6h-53z" fill="#F0486C"/>
+  <path d="M528 191h15q3 0 5 3l10 13h-30z" fill="#FFD9C7"/>
+  <rect x="560" y="212" width="12" height="5" rx="2.5" fill="#FFE08A" class="luz"/>
+  <g>
+    <circle cx="372" cy="226" r="14" fill="#1A0812"/><circle cx="406" cy="226" r="14" fill="#1A0812"/><circle cx="540" cy="226" r="14" fill="#1A0812"/>
+    <g class="rueda"><circle cx="372" cy="226" r="6" fill="#E3C4BC"/><path d="M372 220v12M366 226h12" stroke="#7A3A52" stroke-width="2"/></g>
+    <g class="rueda"><circle cx="406" cy="226" r="6" fill="#E3C4BC"/><path d="M406 220v12M400 226h12" stroke="#7A3A52" stroke-width="2"/></g>
+    <g class="rueda"><circle cx="540" cy="226" r="6" fill="#E3C4BC"/><path d="M540 220v12M534 226h12" stroke="#7A3A52" stroke-width="2"/></g>
+  </g>
+</g>
+</svg>

@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+<defs><linearGradient id="amber-mark-j" x1="20" y1="10" x2="43" y2="54" gradientUnits="userSpaceOnUse"><stop stop-color="#FFC857"/><stop offset="1" stop-color="#F28C0F"/></linearGradient></defs>
+<path d="M39 26H44C50 26 54 30 54 36V44C54 50 46 50 46 44V38" fill="none" stroke="#FFF8EE" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+<path fill="#FFF8EE" d="M17 11H35Q40 11 40 16H36V20H40V43Q40 45 38 46L26 54L14 47Q12 46 12 43V20H16V16H12Q12 11 17 11Z"/>
+<path fill="#7A0F24" d="M20 23H32Q35 23 35 26V34Q35 37 32 37H20Q17 37 17 34V26Q17 23 20 23Z"/>
+<path d="M21 30L25 34L32 27" fill="none" stroke="url(#amber-mark-j)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+<path fill="#7A0F24" d="M26 41H35L26 49Z"/>
+</svg>

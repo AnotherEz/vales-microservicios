@@ -4,10 +4,12 @@ import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { base, http, qs } from "@/lib/api";
 import { useRetraso } from "@/lib/hooks";
+import { camposVale, coincide, useIndiceVales } from "@/lib/indice";
 import { estadoLabel } from "@/lib/estados";
 import { titulo } from "@/lib/format";
 import type { Pagina, Vale } from "@/lib/types";
-import { NAV } from "./nav";
+import { useAcceso } from "@/lib/acceso/cliente";
+import { navPara } from "./nav";
 import { useTicket } from "./Ticket";
 
 interface Item {
@@ -22,9 +24,9 @@ export function Palette({ abierta, onCerrar }: { abierta: boolean; onCerrar: () 
   const ref = useRef<HTMLDialogElement>(null);
   const router = useRouter();
   const { abrir } = useTicket();
+  const acceso = useAcceso();
   const [q, setQ] = useState("");
   const [sel, setSel] = useState(0);
-  const [vales, setVales] = useState<Vale[]>([]);
   const consulta = useRetraso(q.trim(), 220);
 
   useEffect(() => {
@@ -38,23 +40,31 @@ export function Palette({ abierta, onCerrar }: { abierta: boolean; onCerrar: () 
     if (!abierta && d.open) d.close();
   }, [abierta]);
 
+  // Con el índice local las coincidencias salen en cada tecla; si hubiera demasiados vales, se consulta al servidor.
+  const indice = useIndiceVales();
+  const [remotos, setRemotos] = useState<Vale[]>([]);
   useEffect(() => {
-    if (consulta.length < 3) {
-      setVales([]);
+    if (indice.completo || consulta.length < 2) {
+      setRemotos([]);
       return;
     }
     let vivo = true;
-    http<Pagina<Vale>>(`${base("api")}/api/vales${qs({ q: consulta, size: 5 })}`)
-      .then((p) => vivo && setVales(p.content))
-      .catch(() => vivo && setVales([]));
+    http<Pagina<Vale>>(`${base("api")}/api/vales${qs({ q: consulta, size: 6 })}`)
+      .then((p) => vivo && setRemotos(p.content))
+      .catch(() => vivo && setRemotos([]));
     return () => {
       vivo = false;
     };
-  }, [consulta]);
+  }, [consulta, indice.completo]);
+  const vales = useMemo(() => {
+    const t = q.trim();
+    if (!t) return [];
+    return indice.completo ? indice.vales.filter((v) => coincide(camposVale(v), t)).slice(0, 6) : remotos;
+  }, [q, indice.completo, indice.vales, remotos]);
 
   const items = useMemo<Item[]>(() => {
     const t = q.trim().toLowerCase();
-    const paginas = NAV.flatMap((g) => g.items)
+    const paginas = navPara(acceso?.rol).flatMap((g) => g.items)
       .filter((n) => !t || n.texto.toLowerCase().includes(t) || n.clave.includes(t))
       .map<Item>((n) => ({
         id: n.href,
@@ -66,12 +76,12 @@ export function Palette({ abierta, onCerrar }: { abierta: boolean; onCerrar: () 
     const porCodigo = vales.map<Item>((v) => ({
       id: `v-${v.codigoVale}`,
       texto: v.codigoVale,
-      detalle: `${estadoLabel(v.estadoVale)} · ${titulo(v.proveedor)}`,
+      detalle: `${titulo(v.trabajador)} · ${estadoLabel(v.estadoVale)}`,
       icono: <FileText size={17} aria-hidden />,
       accion: () => abrir(v.codigoVale),
     }));
     return [...porCodigo, ...paginas];
-  }, [q, vales, router, abrir]);
+  }, [q, vales, router, abrir, acceso?.rol]);
 
   useEffect(() => setSel(0), [q, vales.length]);
 

@@ -1,31 +1,40 @@
 "use client";
-import { CheckCheck, LogOut, ShieldCheck } from "lucide-react";
+import { CheckCheck, RefreshCw, ShieldCheck } from "lucide-react";
+import Link from "next/link";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { toast } from "sonner";
 import { ApiError } from "@/lib/api";
 import { fecha, numero, soles, titulo } from "@/lib/format";
 import { avisarCambio } from "@/lib/resumen";
-import { autorizarVales, contextoAutorizar, loginAutorizar, salirAutorizar } from "@/lib/sesion";
+import { autorizarVales, conectarServicio, contextoAutorizar, salirAutorizar } from "@/lib/sesion";
 import type { ContextoAutorizar } from "@/lib/types";
-import { LoginServicio } from "@/components/LoginServicio";
+import { AlcanceNota, Recorrido } from "@/components/Recorrido";
 import { useTicket } from "@/components/Ticket";
 import { Badge, Empty, ErrorState, PageHead, Skeleton, Spinner } from "@/components/ui";
 
-const DEMOS = ["piura", "chulucanas", "paita", "sullana", "talara", "sechura"].map((z) => ({ usuario: `demo.jefe.${z}`, clave: "demo" }));
+/** Lo último que se vio en esta pestaña: se pinta al instante al volver y se renueva en segundo plano. */
+let memoCtx: ContextoAutorizar | undefined;
 
 export default function Autorizar() {
-  const [ctx, setCtx] = useState<ContextoAutorizar | null>();
+  const [ctx, setCtx] = useState<ContextoAutorizar | null | undefined>(memoCtx);
   const [error, setError] = useState<ApiError>();
   const [sel, setSel] = useState<Set<string>>(new Set());
   const [confirmando, setConfirmando] = useState(false);
   const [enviando, setEnviando] = useState(false);
   const { abrir } = useTicket();
 
+  // Un solo ingreso: si el servicio no tiene sesión, se abre solo con la cuenta de servicio.
   const cargar = useCallback(() => {
     setError(undefined);
+    if (!memoCtx) setCtx(undefined);
     contextoAutorizar()
-      .then((c) => setCtx(c ?? null))
-      .catch((e: ApiError) => (e.status === 401 || e.status === 403 ? setCtx(null) : setError(e)));
+      .catch(async (e: ApiError) => {
+        if (e.status !== 401 && e.status !== 403) throw e;
+        await conectarServicio("autorizar");
+        return contextoAutorizar();
+      })
+      .then((c) => { memoCtx = c ?? undefined; setCtx(c ?? null); })
+      .catch((e: ApiError) => setError(e));
   }, []);
   useEffect(cargar, [cargar]);
 
@@ -48,6 +57,7 @@ export default function Autorizar() {
     setEnviando(true);
     try {
       const nuevo = await autorizarVales(elegidos.map((v) => v.id_vale));
+      memoCtx = nuevo;
       setCtx(nuevo);
       toast.success(elegidos.length === 1 ? "1 vale autorizado" : `${elegidos.length} vales autorizados`, { description: "Ya pueden atenderse en el grifo." });
       setSel(new Set());
@@ -55,39 +65,39 @@ export default function Autorizar() {
       avisarCambio();
     } catch (e) {
       toast.error("No se pudo autorizar", { description: e instanceof Error ? e.message : undefined });
-      if (e instanceof ApiError && (e.status === 401 || e.status === 403)) setCtx(null);
+      if (e instanceof ApiError && (e.status === 401 || e.status === 403)) cargar();
     } finally {
       setEnviando(false);
     }
   }
 
-  async function salir() {
+  // Si la sesión del servicio venció, se renueva sola.
+  async function renovar() {
     await salirAutorizar().catch(() => {});
-    setCtx(null);
+    memoCtx = undefined;
     setSel(new Set());
+    cargar();
   }
 
   return (
     <>
-      <PageHead titulo="Autorizar vales" texto="La jefatura revisa los vales emitidos de su zonal y los autoriza para que el grifo pueda atenderlos." />
+      <PageHead titulo="Autorizar vales" texto="La jefatura revisa los vales emitidos de su zonal (el administrador, los de todas) y los autoriza para que el grifo pueda atenderlos." />
       {error ? (
         <div className="panel"><ErrorState error={error} onRetry={cargar} servicio="Autorización" /></div>
       ) : ctx === undefined ? (
         <div className="panel"><Skeleton filas={4} columnas="24px 1.4fr 1fr .5fr" /></div>
       ) : ctx === null ? (
-        <LoginServicio
-          titulo="Ingreso de la jefatura"
-          texto="Cada jefatura ve y autoriza solo los vales de su zonal."
-          demos={DEMOS}
-          onEntrar={async (u, c) => setCtx(await loginAutorizar(u, c))}
-        />
+        <div className="panel"><ErrorState error={new ApiError("No se pudo abrir la sesión de la jefatura.", 401)} onRetry={cargar} servicio="Autorización" /></div>
       ) : (
         <div className="stack">
+          <Recorrido actual="autorizar" />
           <div className="session-bar">
             <span className="dot" aria-hidden />
-            <span><b style={{ fontWeight: 500 }}>{ctx.cuenta.nombre}</b> · {ctx.cuenta.zonales.map((z) => titulo(z.nom_zona)).join(", ")}</span>
-            <button className="btn ghost sm" style={{ marginLeft: "auto" }} onClick={salir}><LogOut size={14} aria-hidden /> Salir</button>
+            <span><b style={{ fontWeight: 500 }}>{ctx.cuenta.nombre}</b> · {ctx.cuenta.zonales.length > 3 ? `todas las zonales (${ctx.cuenta.zonales.length})` : ctx.cuenta.zonales.map((z) => titulo(z.nom_zona)).join(", ")}</span>
+            <button className="btn ghost sm" style={{ marginLeft: "auto" }} onClick={renovar} title="Volver a cargar mi sesión de jefatura"><RefreshCw size={14} aria-hidden /> Recargar</button>
           </div>
+
+          <AlcanceNota paso="autorizar" actor={ctx.cuenta.nombre} zonales={ctx.cuenta.zonales.map((z) => z.nom_zona)} visibles={ctx.vales.map((v) => v.codigo_vale)} />
 
           <section className="panel" aria-labelledby="h-pend">
             <div className="panel-head">
@@ -100,7 +110,9 @@ export default function Autorizar() {
               )}
             </div>
             {pendientes.length === 0 ? (
-              <Empty icono={<ShieldCheck size={20} />} titulo="Todo al día" texto="No hay vales esperando autorización en tu zonal." />
+              <Empty icono={<ShieldCheck size={20} />} titulo="Todo al día" texto="No hay vales esperando autorización en tu zonal. Los vales nuevos aparecen aquí apenas se emiten.">
+                <Link href="/emitir" className="btn sm">Emitir un vale</Link>
+              </Empty>
             ) : (
               <div className="pick" role="group" aria-label="Vales por autorizar">
                 {pendientes.map((v) => (

@@ -1,0 +1,255 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 460" preserveAspectRatio="xMaxYMax slice" role="img" aria-labelledby="esc-title esc-desc">
+  <title id="esc-title">CombustiControl — energía en movimiento</title>
+  <desc id="esc-desc">Una boquilla carmesí de cuerpo grafito vino abastece un auto oscuro. Un medidor de combustible, anillos técnicos de rosa y crema y un destello dorado acompañan la escena sobre un fondo transparente. La esquina superior izquierda queda libre.</desc>
+  <defs>
+    <linearGradient id="esc-edge-left" x1="115" y1="0" x2="320" y2="0" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#FFF0D4" stop-opacity="0"/>
+      <stop offset="1" stop-color="#FFF0D4"/>
+    </linearGradient>
+    <linearGradient id="esc-edge-top" x1="0" y1="58" x2="0" y2="202" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#FFF0D4" stop-opacity="0"/>
+      <stop offset="1" stop-color="#FFF0D4"/>
+    </linearGradient>
+    <mask id="esc-fade-left" maskUnits="userSpaceOnUse" x="0" y="0" width="720" height="460" style="mask-type:alpha">
+      <path d="M0 0H720V460H0Z" fill="url(#esc-edge-left)"/>
+    </mask>
+    <mask id="esc-fade-top" maskUnits="userSpaceOnUse" x="0" y="0" width="720" height="460" style="mask-type:alpha">
+      <path d="M0 0H720V460H0Z" fill="url(#esc-edge-top)"/>
+    </mask>
+    <radialGradient id="esc-sun-halo">
+      <stop stop-color="#FFF0D4" stop-opacity=".73"/>
+      <stop offset=".14" stop-color="#FFDB9D" stop-opacity=".5"/>
+      <stop offset=".43" stop-color="#F6AE62" stop-opacity=".2"/>
+      <stop offset="1" stop-color="#F6AE62" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="esc-sun-core">
+      <stop stop-color="#FFF5E2"/>
+      <stop offset=".16" stop-color="#FFF0D4" stop-opacity=".95"/>
+      <stop offset=".5" stop-color="#FFD395" stop-opacity=".46"/>
+      <stop offset="1" stop-color="#FFD395" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="esc-flare" x1="466" y1="0" x2="720" y2="0" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#FFDAA0" stop-opacity="0"/>
+      <stop offset=".64" stop-color="#FFF0D4" stop-opacity=".8"/>
+      <stop offset="1" stop-color="#FFDAA0" stop-opacity="0"/>
+    </linearGradient>
+    <radialGradient id="esc-ground-glow">
+      <stop stop-color="#ED7B83" stop-opacity=".24"/>
+      <stop offset="1" stop-color="#ED7B83" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="esc-car" x1="600" y1="219" x2="728" y2="441" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#7C3549" stop-opacity=".35"/>
+      <stop offset=".24" stop-color="#4A1830"/>
+      <stop offset=".6" stop-color="#2E1020"/>
+      <stop offset="1" stop-color="#24101A" stop-opacity=".7"/>
+    </linearGradient>
+    <linearGradient id="esc-car-shoulder" x1="608" y1="245" x2="718" y2="332" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#F4B1AC" stop-opacity=".52"/>
+      <stop offset=".3" stop-color="#B35E70" stop-opacity=".18"/>
+      <stop offset="1" stop-color="#4A1830" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="esc-car-seam" x1="610" y1="230" x2="687" y2="436" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#FFD8B9" stop-opacity=".6"/>
+      <stop offset=".5" stop-color="#E998A2" stop-opacity=".23"/>
+      <stop offset="1" stop-color="#E998A2" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="esc-rim" x1="615" y1="247" x2="674" y2="295" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#FFE3C5"/>
+      <stop offset=".3" stop-color="#B78486"/>
+      <stop offset=".52" stop-color="#4A1830"/>
+      <stop offset=".79" stop-color="#D7A39F"/>
+      <stop offset="1" stop-color="#7E4053"/>
+    </linearGradient>
+    <linearGradient id="esc-red" x1="435" y1="249" x2="518" y2="324" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#FFD0BB"/>
+      <stop offset=".11" stop-color="#FF8D85"/>
+      <stop offset=".32" stop-color="#F14959"/>
+      <stop offset=".66" stop-color="#C92143"/>
+      <stop offset="1" stop-color="#821C38"/>
+    </linearGradient>
+    <linearGradient id="esc-red-front" x1="529" y1="247" x2="554" y2="282" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#FFB19B"/>
+      <stop offset=".24" stop-color="#EE4C5D"/>
+      <stop offset="1" stop-color="#AA2141"/>
+    </linearGradient>
+    <linearGradient id="esc-red-sheen" x1="439" y1="255" x2="518" y2="279" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#FFF0D4" stop-opacity=".78"/>
+      <stop offset=".55" stop-color="#FFB6A3" stop-opacity=".3"/>
+      <stop offset="1" stop-color="#FFB6A3" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="esc-graphite" x1="404" y1="288" x2="473" y2="378" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#6F3547"/>
+      <stop offset=".27" stop-color="#4A1830"/>
+      <stop offset=".7" stop-color="#2E1020"/>
+      <stop offset="1" stop-color="#24101A"/>
+    </linearGradient>
+    <linearGradient id="esc-metal" x1="578" y1="229" x2="586" y2="264" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#997375"/>
+      <stop offset=".2" stop-color="#F8DCC5"/>
+      <stop offset=".38" stop-color="#FFF0D4"/>
+      <stop offset=".52" stop-color="#C5A59E"/>
+      <stop offset=".76" stop-color="#79505C"/>
+      <stop offset="1" stop-color="#D8A9A2"/>
+    </linearGradient>
+    <linearGradient id="esc-lever" x1="432" y1="308" x2="475" y2="366" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#FFE1C6"/>
+      <stop offset=".35" stop-color="#D0ABA3"/>
+      <stop offset=".6" stop-color="#8B6370"/>
+      <stop offset="1" stop-color="#EBC5B4"/>
+    </linearGradient>
+    <linearGradient id="esc-hose" x1="253" y1="416" x2="392" y2="432" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#4A1830" stop-opacity="0"/>
+      <stop offset=".3" stop-color="#2E1020"/>
+      <stop offset="1" stop-color="#24101A"/>
+    </linearGradient>
+    <linearGradient id="esc-hose-glint" x1="260" y1="0" x2="377" y2="0" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#B66D7B" stop-opacity="0"/>
+      <stop offset="1" stop-color="#B66D7B" stop-opacity=".45"/>
+    </linearGradient>
+    <linearGradient id="esc-gauge-arc" x1="195" y1="290" x2="391" y2="290" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#F8C37E" stop-opacity=".15"/>
+      <stop offset=".55" stop-color="#FFDEAA" stop-opacity=".75"/>
+      <stop offset="1" stop-color="#F4B1AC" stop-opacity=".3"/>
+    </linearGradient>
+  </defs>
+  <style>
+    .esc-hud-cw,.esc-hud-ccw { transform-box:fill-box; transform-origin:center; }
+    .esc-hud-cw { animation:esc-orbit 110s linear infinite; }
+    .esc-hud-ccw { animation:esc-orbit 145s linear infinite reverse; }
+    .esc-nozzle { animation:esc-seat 1.4s cubic-bezier(.23,1,.32,1) both; }
+    .esc-sun { opacity:.9; animation:esc-breathe 7s ease-in-out infinite; transform-box:fill-box; transform-origin:center; }
+    .esc-tick { opacity:1; animation:esc-charge .55s ease-out both; }
+    .esc-tick-1 { animation-delay:.65s; }
+    .esc-tick-2 { animation-delay:.83s; }
+    .esc-tick-3 { animation-delay:1.01s; }
+    .esc-tick-4 { animation-delay:1.19s; }
+    .esc-tick-5 { animation-delay:1.37s; }
+    .esc-tick-6 { animation-delay:1.55s; }
+    .esc-tick-7 { animation-delay:1.73s; }
+    .esc-tick-8 { animation-delay:1.91s; }
+    .esc-tick-9 { animation-delay:2.09s; }
+    @keyframes esc-orbit { from { transform:rotate(0deg); } to { transform:rotate(360deg); } }
+    @keyframes esc-seat { from { transform:translate(84px,-12px); opacity:0; } to { transform:translate(0,0); opacity:1; } }
+    @keyframes esc-charge { from { opacity:.18; } to { opacity:1; } }
+    @keyframes esc-breathe { 0%,100% { opacity:.7; transform:scale(.96); } 50% { opacity:1; transform:scale(1.04); } }
+    @media (prefers-reduced-motion: reduce) { * { animation:none !important; } }
+  </style>
+  <g mask="url(#esc-fade-left)">
+    <g mask="url(#esc-fade-top)">
+      <!-- Warm atmosphere: all edges dissolve into the host panel. -->
+      <ellipse cx="512" cy="415" rx="274" ry="83" fill="url(#esc-ground-glow)"/>
+      <g class="esc-sun">
+        <circle cx="642" cy="155" r="101" fill="url(#esc-sun-halo)"/>
+        <ellipse cx="642" cy="155" rx="92" ry="15" fill="url(#esc-sun-halo)"/>
+        <circle cx="642" cy="155" r="24" fill="url(#esc-sun-core)"/>
+        <path d="M466 155H720" stroke="url(#esc-flare)" stroke-width="1.1"/>
+        <path d="M642 138V172" stroke="#FFE2B6" stroke-opacity=".6" stroke-width=".8"/>
+        <path d="M631 155H653M642 144V166" stroke="#FFF0D4" stroke-opacity=".86" stroke-linecap="round"/>
+      </g>
+      <g fill="none" stroke-linecap="round">
+        <path d="M164 438C311 391 469 429 602 384" stroke="#ED9A9E" stroke-opacity=".13"/>
+        <path d="M225 452C368 415 477 444 582 416" stroke="#FFD49F" stroke-opacity=".13"/>
+      </g>
+      <!-- Full circles establish a stable center for CSS fill-box rotation. -->
+      <g class="esc-hud-cw" fill="none" stroke="#F5BDC0" stroke-width="1">
+        <circle cx="552" cy="306" r="147" opacity=".17"/>
+        <circle cx="552" cy="306" r="147" stroke-dasharray="132 40 19 74 89 570" opacity=".62"/>
+        <circle cx="552" cy="306" r="139" stroke-dasharray="1 9" stroke-linecap="round" opacity=".48"/>
+        <circle cx="552" cy="306" r="131" stroke-dasharray="200 70 80 474" opacity=".18"/>
+        <path d="M552 159V167M699 306H691M552 453V445M405 306H413" stroke="#FFE5D2" opacity=".7"/>
+        <circle cx="552" cy="159" r="2.5" fill="#FFE5D2" stroke="none"/>
+        <circle cx="405" cy="306" r="2.2" fill="#F5BDC0" stroke="none"/>
+      </g>
+      <g class="esc-hud-ccw" fill="none" stroke="#FFEBDD">
+        <circle cx="552" cy="306" r="117" stroke-width=".7" opacity=".16"/>
+        <circle cx="552" cy="306" r="117" stroke-width="1.5" stroke-dasharray="84 126 57 468" opacity=".5"/>
+        <circle cx="552" cy="306" r="109" stroke-width=".8" stroke-dasharray="4 8 1 8" opacity=".24"/>
+        <path d="M546 189H558M669 300V312M546 423H558M435 300V312" stroke-width="1.4" opacity=".55"/>
+        <circle cx="552" cy="423" r="2.4" fill="#F4B1AC" stroke="none"/>
+      </g>
+      <!-- Rear quarter panel, shaped around a recessed fuel port. -->
+      <path d="M720 205C690 212 663 224 638 240C618 253 609 275 613 304C618 339 604 361 594 391C586 418 591 445 604 460H720Z" fill="url(#esc-car)"/>
+      <path d="M720 212C682 224 651 237 635 256C624 270 622 289 628 309C645 288 679 273 720 267Z" fill="url(#esc-car-shoulder)"/>
+      <path d="M720 213C684 223 657 235 638 251C622 266 618 285 622 305C627 332 619 353 608 376C596 403 596 426 606 449" fill="none" stroke="url(#esc-car-seam)" stroke-width="1.3"/>
+      <path d="M675 287C691 278 707 274 720 273M643 353C666 340 694 335 720 338" fill="none" stroke="#B66D7B" stroke-opacity=".12"/>
+      <path d="M720 361L705 367L701 399L720 394Z" fill="#AE2542" opacity=".57"/>
+      <path d="M717 367L710 371L707 391L717 388Z" fill="#F76B72" opacity=".52"/>
+      <g transform="rotate(-24 649 275)">
+        <ellipse cx="649" cy="275" rx="29" ry="38" fill="#24101A" stroke="#A56775" stroke-opacity=".5" stroke-width="1.5"/>
+        <ellipse cx="649" cy="275" rx="23" ry="31" fill="url(#esc-rim)"/>
+        <ellipse cx="649" cy="275" rx="16" ry="24" fill="#24101A"/>
+        <path d="M635 253C643 244 655 246 662 259" fill="none" stroke="#FFE1C6" stroke-opacity=".62" stroke-width="1.4"/>
+        <path d="M637 295C644 302 653 304 660 295" fill="none" stroke="#BB7E89" stroke-opacity=".46"/>
+      </g>
+      <!-- Meter: nine individually timed bars; lettering is geometry. -->
+      <g fill="none" stroke-linecap="round">
+        <path d="M194 345A100 100 0 0 1 394 345" stroke="url(#esc-gauge-arc)" stroke-width=".8"/>
+        <path d="M215 345A79 79 0 0 1 373 345" stroke="#F5BDC0" stroke-opacity=".15" stroke-width=".8"/>
+      </g>
+      <g fill="#FFD699">
+        <path class="esc-tick esc-tick-1" d="M195 323L211 326L210 330L194 327Z"/>
+        <path class="esc-tick esc-tick-2" d="M205 294L222 303L219 309L202 300Z"/>
+        <path class="esc-tick esc-tick-3" d="M225 270L239 285L233 290L219 275Z"/>
+        <path class="esc-tick esc-tick-4" d="M254 253L261 275L253 278L246 256Z"/>
+        <path class="esc-tick esc-tick-5" d="M288 244H300V270H288Z" fill="#FFE6BC"/>
+        <path class="esc-tick esc-tick-6" d="M334 256L327 278L319 275L326 253Z"/>
+        <path class="esc-tick esc-tick-7" d="M369 275L355 290L349 285L363 270Z"/>
+        <path class="esc-tick esc-tick-8" d="M386 300L369 309L366 303L383 294Z"/>
+        <path class="esc-tick esc-tick-9" d="M394 327L378 330L377 326L393 323Z"/>
+      </g>
+      <!-- E, built as one path, and a compact dispenser pictogram. -->
+      <path d="M197 348H211V351H201V356H210V359H201V364H211V367H197Z" fill="#FFDEAA" opacity=".82"/>
+      <g transform="translate(278 302)" stroke="#FFE4C0" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round" fill="none" opacity=".9">
+        <path d="M2 31V3Q2 1 4 1H20Q22 1 22 3V31M0 32H25M22 12H26Q29 12 29 16V24Q29 27 32 27Q35 27 35 24V12L29 5M30 6V12H35"/>
+        <path d="M7 6H17V14H7Z" fill="#FFE4C0" fill-opacity=".12" stroke-width="1.8"/>
+        <path d="M7 22H16" stroke-width="1.6"/>
+      </g>
+      <path d="M261 357H326" stroke="#F5BDC0" stroke-width="1" stroke-opacity=".25"/>
+      <circle cx="293.5" cy="357" r="2.2" fill="#FFDEAA" opacity=".65"/>
+      <!-- The nozzle assembly slides into its final, already visible pose. -->
+      <g class="esc-nozzle">
+        <path d="M368 388C362 411 380 439 351 453C321 467 294 449 285 428C278 411 281 398 258 394" fill="none" stroke="url(#esc-hose)" stroke-width="23" stroke-linecap="round"/>
+        <path d="M365 393C361 417 373 439 351 448C326 459 300 445 292 426C284 408 284 398 260 391" fill="none" stroke="url(#esc-hose-glint)" stroke-width="2.1" stroke-linecap="round"/>
+        <!-- Warm metal coupling with machined collars. -->
+        <path d="M362 365L385 379L374 404Q368 410 359 405L351 399Q347 395 350 389Z" fill="url(#esc-lever)" stroke="#4A1830" stroke-width="1.5"/>
+        <path d="M357 379L379 391M354 385L377 397M352 391L373 402" fill="none" stroke="#5C3040" stroke-width="2.2"/>
+        <path d="M357 372L380 386" stroke="#FFE1C6" stroke-width="2" stroke-opacity=".73"/>
+        <!-- Bent delivery tube: upper highlight follows the bend into the port. -->
+        <path d="M531 264L568 241Q587 229 605 240L650 265L641 283L596 257Q587 252 579 258L543 281Z" fill="url(#esc-metal)" stroke="#6E4051" stroke-width="1.3"/>
+        <path d="M543 265L574 247Q587 239 600 247L641 270" fill="none" stroke="#FFF0D4" stroke-opacity=".82" stroke-width="2.8" stroke-linecap="round"/>
+        <path d="M548 277L580 256Q588 251 597 257L638 280" fill="none" stroke="#5C3040" stroke-opacity=".58" stroke-width="2"/>
+        <path d="M632 256L643 263L634 281L623 275Z" fill="#A12641"/>
+        <path d="M634 259L640 263L634 275" fill="none" stroke="#FF9B88" stroke-opacity=".75" stroke-width="1.5"/>
+        <!-- Guard silhouette: broad, angular, and visibly open around the lever. -->
+        <path d="M441 290L507 298L496 357Q493 374 477 383L417 402Q404 406 393 396L381 384L392 367L409 382Q413 386 419 384L470 367Q477 364 479 354L487 313L443 309Z" fill="url(#esc-graphite)" stroke="#925567" stroke-width="1.2"/>
+        <path d="M500 309L490 355Q488 368 476 375L418 393Q410 395 403 390" fill="none" stroke="#DAA39E" stroke-opacity=".48" stroke-width="1.7" stroke-linecap="round"/>
+        <!-- Lever sits inside the negative space of the trigger guard. -->
+        <path d="M445 301L462 305L451 348Q449 357 442 361L419 373L414 367L434 351Q437 348 438 341Z" fill="url(#esc-lever)" stroke="#754455" stroke-width="1.2"/>
+        <path d="M449 310L443 341Q442 350 437 354L421 367" fill="none" stroke="#FFE9CE" stroke-opacity=".68" stroke-width="1.5" stroke-linecap="round"/>
+        <!-- Textured wine graphite grip, connected to the rear of the red head. -->
+        <path d="M413 281Q425 278 440 294L450 307L395 386Q390 394 381 390L359 377Q353 373 358 363L398 291Q404 282 413 281Z" fill="url(#esc-graphite)" stroke="#8A4D60" stroke-width="1.2"/>
+        <path d="M411 291Q418 289 425 296L370 371" fill="none" stroke="#BE8290" stroke-opacity=".56" stroke-width="2.1" stroke-linecap="round"/>
+        <g fill="none" stroke="#965B6E" stroke-width="2" stroke-linecap="round" opacity=".48">
+          <path d="M392 316L407 326M386 326L401 336M380 336L395 346M374 346L389 356M369 356L383 366"/>
+        </g>
+        <path d="M431 310L391 375" fill="none" stroke="#24101A" stroke-opacity=".6" stroke-width="3" stroke-linecap="round"/>
+        <!-- Carmine upper shell and forward sleeve: the main color accent. -->
+        <path d="M405 279Q409 266 425 259L472 239Q484 234 496 240L537 252Q547 255 548 265L549 277Q549 286 539 291L493 310Q480 315 467 309L425 293Q412 288 405 279Z" fill="url(#esc-red)" stroke="#8E243F" stroke-width="1.3"/>
+        <path d="M505 244L535 249Q547 251 551 261L555 270Q558 280 548 286L536 292L519 283Z" fill="url(#esc-red-front)" stroke="#A92A43" stroke-width="1.2"/>
+        <path d="M416 274Q419 267 431 263L475 245Q485 241 495 246L514 252L505 258L477 254L436 270Q427 274 422 281Z" fill="url(#esc-red-sheen)"/>
+        <path d="M429 285L472 300Q482 304 492 300L522 288" fill="none" stroke="#7D2038" stroke-opacity=".65" stroke-width="2" stroke-linecap="round"/>
+        <path d="M519 251Q538 253 543 264L547 275" fill="none" stroke="#FFD1B6" stroke-opacity=".67" stroke-width="2" stroke-linecap="round"/>
+        <path d="M438 261L472 247" fill="none" stroke="#FFE4C0" stroke-opacity=".75" stroke-width="1.5" stroke-linecap="round"/>
+        <path d="M481 266L502 272L482 280L462 274Z" fill="#A92A43" fill-opacity=".5" stroke="#FFB19B" stroke-opacity=".3" stroke-width=".8"/>
+        <path d="M475 269L488 273L482 275L469 272Z" fill="#FFE2C3" opacity=".64"/>
+        <circle cx="422" cy="282" r="4.2" fill="#4A1830" stroke="#D18991" stroke-width="1"/>
+        <path d="M420 283L424 281" stroke="#F0C5B4" stroke-width="1" stroke-linecap="round"/>
+      </g>
+      <!-- A small technical bracket ties the rings back to the inlet. -->
+      <g fill="none" stroke="#F4B1AC" stroke-width=".9" opacity=".58">
+        <path d="M585 337H601L615 323M595 337V347M615 317V323H621"/>
+        <circle cx="585" cy="337" r="2.1" fill="#F4B1AC" stroke="none"/>
+      </g>
+    </g>
+  </g>
+</svg>

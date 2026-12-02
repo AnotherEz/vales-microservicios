@@ -1,5 +1,6 @@
 package pe.vales.controller;
 import java.security.Principal;
+import org.springframework.security.core.Authentication;
 import java.util.*;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.*;
@@ -25,24 +26,29 @@ public class ValeController {
     @GetMapping("/csrf") public Map<String,String> csrf(CsrfToken token) {
         return Map.of("headerName",token.getHeaderName(),"parameterName",token.getParameterName(),"token",token.getToken());
     }
-    @GetMapping("/sesion") public Map<String,Object> sesion(Principal principal) {
-        return Map.of("usuario",principal.getName(),"ruc",ruc,"demo",demo);
+    /** El administrador ve y atiende los vales de todos los grifos ("*"); el operador solo los de su RUC. */
+    private String alcance(Authentication auth) {
+        return auth.getAuthorities().stream().anyMatch(a->a.getAuthority().equals("ROLE_ADMIN")) ? "*" : ruc;
+    }
+    @GetMapping("/sesion") public Map<String,Object> sesion(Authentication auth) {
+        var a=alcance(auth);
+        return Map.of("usuario",auth.getName(),"ruc",a,"todos",a.equals("*"),"demo",demo);
     }
     @GetMapping("/vales") public PaginaVales listar(
         @RequestParam(required=false) @Min(0) @Max(4) Integer estado,
         @RequestParam(defaultValue="") @Size(max=100) String q,
         @RequestParam(defaultValue="") @Pattern(regexp="[0-9]{2}|^$") String zonal,
         @RequestParam(defaultValue="0") @Min(0) @Max(1000000) int pagina,
-        @RequestParam(defaultValue="15") @Min(1) @Max(100) int tamanio) {
-        return repo.listar(ruc,estado,q,zonal,pagina,tamanio);
+        @RequestParam(defaultValue="15") @Min(1) @Max(100) int tamanio, Authentication auth) {
+        return repo.listar(alcance(auth),estado,q,zonal,pagina,tamanio);
     }
-    @GetMapping("/vales/{codigo}") public Vale obtener(@PathVariable @Pattern(regexp="[0-9]{1,10}") String codigo) {
-        return repo.obtener(codigo,ruc);
+    @GetMapping("/vales/{codigo}") public Vale obtener(@PathVariable @Pattern(regexp="[0-9]{1,10}") String codigo, Authentication auth) {
+        return repo.obtener(codigo,alcance(auth));
     }
-    @GetMapping("/zonales") public List<Map<String,Object>> zonales() { return repo.zonales(ruc); }
-    @GetMapping("/resumen") public Map<String,Object> resumen() { return repo.resumen(ruc); }
+    @GetMapping("/zonales") public List<Map<String,Object>> zonales(Authentication auth) { return repo.zonales(alcance(auth)); }
+    @GetMapping("/resumen") public Map<String,Object> resumen(Authentication auth) { return repo.resumen(alcance(auth)); }
     @PostMapping("/atenciones") @ResponseStatus(HttpStatus.CREATED)
-    public List<Vale> atender(@RequestBody @Valid AtencionRequest request, Principal principal) {
-        return service.registrar(request,ruc,principal.getName());
+    public List<Vale> atender(@RequestBody @Valid AtencionRequest request, Authentication auth) {
+        return service.registrar(request,alcance(auth),auth.getName());
     }
 }

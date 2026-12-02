@@ -1,4 +1,4 @@
-# Vales de combustible — microservicios del curso
+# CombustiControl · Vales de combustible — microservicios del curso
 
 Cada grupo construyó un microservicio. Aquí están todos juntos, **con su código original** (solo se cambió el
 nombre de la carpeta y se quitó lo que se regenera: `.env`, jars, `node_modules`, cachés).

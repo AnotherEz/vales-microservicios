@@ -1,18 +1,24 @@
 "use client";
-import { Ban, CheckCircle2, Search } from "lucide-react";
+import { ArrowLeft, Ban, CheckCircle2, Search } from "lucide-react";
 import { useSearchParams } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { toast } from "sonner";
 import { ApiError, base, http } from "@/lib/api";
 import { fechaHora, limpio, numero, soles, titulo } from "@/lib/format";
+import { camposVale, coincide, useIndiceVales } from "@/lib/indice";
 import { avisarCambio } from "@/lib/resumen";
 import type { ValeAnular } from "@/lib/types";
 import { ConfirmButton } from "@/components/ConfirmButton";
-import { Badge, Callout, ErrorState, Field, PageHead, Spinner } from "@/components/ui";
+import { useTicket } from "@/components/Ticket";
+import { Badge, Callout, Empty, ErrorState, Field, PageHead, Resaltar, Skeleton, Spinner } from "@/components/ui";
 
 export function Anular() {
   const params = useSearchParams();
   const inicial = params.get("codigo") ?? "";
+  const { abrir } = useTicket();
+  const { vales, listo, completo, error: errorIndice } = useIndiceVales();
+  const [texto, setTexto] = useState("");
+  const [filtro, setFiltro] = useState<"todos" | 0 | 1>("todos");
   const [codigo, setCodigo] = useState(inicial);
   const [vale, setVale] = useState<ValeAnular>();
   const [buscando, setBuscando] = useState(false);
@@ -22,6 +28,17 @@ export function Anular() {
   const [enviando, setEnviando] = useState(false);
   const [errorEnvio, setErrorEnvio] = useState<string>();
   const [hecho, setHecho] = useState(false);
+
+  const q = texto.trim();
+  // Se pueden anular los emitidos (0) y autorizados (1); el índice ya viene del más reciente al más antiguo.
+  const anulables = useMemo(() => vales.filter((v) => v.estadoVale === 0 || v.estadoVale === 1), [vales]);
+  const conteo = useMemo(() => ({ 0: anulables.filter((v) => v.estadoVale === 0).length, 1: anulables.filter((v) => v.estadoVale === 1).length }), [anulables]);
+  const lista = useMemo(
+    () => anulables.filter((v) => (filtro === "todos" || v.estadoVale === filtro) && (!q || coincide(camposVale(v), q))),
+    [anulables, filtro, q],
+  );
+  // Lo que coincide con lo escrito pero ya no se puede anular: se avisa con el motivo en vez de dejarlo sin explicar.
+  const noAnulables = useMemo(() => (q ? vales.filter((v) => v.estadoVale > 1 && coincide(camposVale(v), q)).slice(0, 10) : []), [vales, q]);
 
   async function buscar(c = codigo) {
     const limpioCodigo = c.trim();
@@ -40,6 +57,20 @@ export function Anular() {
     } finally {
       setBuscando(false);
     }
+  }
+
+  function elegir(c: string) {
+    setCodigo(c);
+    buscar(c);
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+  function volver() {
+    setVale(undefined);
+    setErrorBusqueda(undefined);
+    setHecho(false);
+    setMotivo("");
+    setIntento(false);
+    setErrorEnvio(undefined);
   }
 
   useEffect(() => {
@@ -69,20 +100,87 @@ export function Anular() {
     }
   }
 
+  const enDetalle = !!(vale || buscando || errorBusqueda);
+
   return (
     <>
-      <PageHead titulo="Anular un vale" texto="Da de baja un vale emitido o autorizado. El motivo queda registrado y la acción no se puede deshacer." />
-      <div className="stack" style={{ maxWidth: 760 }}>
-        <form className="finder" onSubmit={(e) => { e.preventDefault(); buscar(); }}>
-          <Field label="Código del vale" htmlFor="codigo">
-            <div className="input-icon"><Search size={16} aria-hidden /><input id="codigo" className="input code" value={codigo} onChange={(e) => setCodigo(e.target.value)} autoComplete="off" spellCheck={false} placeholder="2026110001" /></div>
-          </Field>
-          <button className="btn" type="submit" disabled={!codigo.trim() || buscando}>{buscando ? <Spinner /> : <Search size={15} aria-hidden />} Buscar</button>
-        </form>
+      <PageHead titulo="Anular un vale" texto="Elige el vale que quieres dar de baja. Solo se pueden anular los emitidos o autorizados; el motivo queda registrado y la acción no se puede deshacer." />
+      <div className="stack" style={{ maxWidth: 900 }}>
+        {enDetalle && (
+          <div><button className="btn ghost sm" onClick={volver}><ArrowLeft size={15} aria-hidden /> Volver a la lista</button></div>
+        )}
+
+        {buscando && <div className="panel"><Skeleton filas={2} columnas="1fr 1fr" /></div>}
 
         {errorBusqueda && (errorBusqueda.status === 404
           ? <Callout tono="warn">No existe ningún vale con el código <span className="mono">{codigo.trim()}</span>. Revisa que esté completo.</Callout>
           : <div className="panel"><ErrorState error={errorBusqueda} onRetry={() => buscar()} servicio="Anulación" /></div>)}
+
+        {!enDetalle && (
+          <section className="panel" aria-labelledby="h-anulables">
+            <div className="panel-head">
+              <h2 id="h-anulables">Vales que se pueden anular</h2>
+              <span className="sub num">{listo ? `${lista.length}${q || filtro !== "todos" ? ` de ${anulables.length}` : ""}` : "…"}</span>
+            </div>
+            <div className="toolbar">
+              <div className="field grow" style={{ maxWidth: 420 }}>
+                <label className="sr-only" htmlFor="q-anular">Buscar vale</label>
+                <div className="input-icon">
+                  <Search size={16} aria-hidden />
+                  <input
+                    id="q-anular" type="search" className="input" value={texto} autoComplete="off" spellCheck={false}
+                    placeholder="Código, trabajador, grifo o placa" onChange={(e) => setTexto(e.target.value)}
+                    onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); if (lista.length === 1) elegir(lista[0].codigoVale); else if (!lista.length && /^[0-9A-Za-z-]{4,}$/.test(q)) { setCodigo(q); buscar(q); } } }}
+                  />
+                </div>
+              </div>
+              <div className="chips" role="group" aria-label="Estado">
+                <button className="chip" aria-pressed={filtro === "todos"} onClick={() => setFiltro("todos")}>Todos <span className="num">{anulables.length}</span></button>
+                <button className="chip" aria-pressed={filtro === 0} onClick={() => setFiltro(0)}>Emitidos <span className="num">{conteo[0]}</span></button>
+                <button className="chip" aria-pressed={filtro === 1} onClick={() => setFiltro(1)}>Autorizados <span className="num">{conteo[1]}</span></button>
+              </div>
+            </div>
+
+            {errorIndice && !listo ? (
+              <ErrorState error={new ApiError("No se pudo cargar la lista de vales.", 0)} onRetry={() => window.location.reload()} servicio="Vales" />
+            ) : !listo ? (
+              <Skeleton filas={5} columnas="1.4fr 1fr .5fr" />
+            ) : lista.length === 0 && noAnulables.length === 0 ? (
+              <Empty
+                icono={<Ban size={20} />}
+                titulo={q || filtro !== "todos" ? "Ningún vale anulable coincide" : "No hay vales por anular"}
+                texto={q ? (completo ? "Prueba con otro código, trabajador o grifo." : "La lista no trae todos los vales; pulsa Enter para buscar este código en el servicio.") : filtro !== "todos" ? "No hay vales en ese estado." : "Los vales emitidos o autorizados aparecerán aquí."}
+              />
+            ) : (
+              <div className="pick" role="list" aria-label="Vales anulables">
+                {[...lista, ...noAnulables].map((v) => {
+                  const bloqueado = v.estadoVale > 1;
+                  const motivoNo = v.estadoVale === 4 ? "Ya estaba anulado." : v.estadoVale === 2 ? "Ya se atendió en el grifo: solo se anulan vales emitidos o autorizados." : "Ya fue usado: solo se anulan vales emitidos o autorizados.";
+                  return (
+                  <div key={v.codigoVale} role="listitem" className={`pick-row${bloqueado ? " no-anulable" : ""}`} style={{ gridTemplateColumns: "minmax(0,1fr) auto" }}>
+                    <div className="mid">
+                      <div className="code">
+                        <button className="row-btn mono" onClick={() => (bloqueado ? abrir(v.codigoVale) : elegir(v.codigoVale))} aria-label={bloqueado ? `Ver ficha del vale ${v.codigoVale}` : `Anular vale ${v.codigoVale}`}><Resaltar texto={v.codigoVale} q={q} /></button>
+                        <span style={{ marginLeft: 8 }}><Badge estado={v.estadoVale} /></span>
+                      </div>
+                      <div className="desc"><Resaltar texto={titulo(v.trabajador)} q={q} /> · <Resaltar texto={titulo(v.proveedor)} q={q} /> · {titulo(v.localidad)}</div>
+                    </div>
+                    <div className="amt row" style={{ gap: 12 }}>
+                      <div><b>{numero(v.cantidadEmitida)} gal</b><span>{fechaHora(v.fechaEmision)}</span></div>
+                      {bloqueado ? (
+                        <button className="btn sm no-anular" aria-disabled="true" data-motivo={motivoNo} title={motivoNo} onClick={(e) => e.preventDefault()}><Ban size={14} aria-hidden /> Anular</button>
+                      ) : (
+                        <button className="btn sm danger" onClick={() => elegir(v.codigoVale)}><Ban size={14} aria-hidden /> Anular</button>
+                      )}
+                    </div>
+                  </div>
+                  );
+                })}
+              </div>
+            )}
+
+          </section>
+        )}
 
         {vale && (
           <section className="confirm-box stack" style={{ gap: 18 }} aria-live="polite">
@@ -100,7 +198,10 @@ export function Anular() {
             </dl>
 
             {hecho ? (
-              <Callout tono="ok" icono={<CheckCircle2 size={16} />}><b>Vale anulado.</b> Ya no aparecerá para autorizar ni atender.</Callout>
+              <>
+                <Callout tono="ok" icono={<CheckCircle2 size={16} />}><b>Vale anulado.</b> Ya no aparecerá para autorizar ni atender.</Callout>
+                <div className="row"><button className="btn" onClick={volver}><ArrowLeft size={15} aria-hidden /> Anular otro vale</button></div>
+              </>
             ) : vale.estado_vale === 4 ? (
               <Callout tono="warn">Este vale ya estaba anulado.</Callout>
             ) : !anulable ? (

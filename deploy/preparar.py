@@ -241,8 +241,8 @@ POOL = [
     "SPRING_DATASOURCE_HIKARI_MINIMUM_IDLE=0",
     "SPRING_DATASOURCE_HIKARI_IDLE_TIMEOUT=30000",
 ]
-host_port_base = [f"DB_HOST={HOST}", f"DB_PORT={PORT}", f"DB_NAME={BASE}", f"DB_USER={USUARIO}", f"DB_PASSWORD={CLAVE}"]
-url_user = [f"DB_URL={JDBC}", f"DB_USER={USUARIO}", f"DB_PASSWORD={CLAVE}"]
+host_port_base = [f"DB_HOST={HOST}", f"DB_PORT={PORT}", f"DB_NAME={BASE}", f"DB_USER={USUARIO}", "DB_PASSWORD=${{shared.SUPABASE_PASSWORD}}"]
+url_user = [f"DB_URL={JDBC}", f"DB_USER={USUARIO}", "DB_PASSWORD=${{shared.SUPABASE_PASSWORD}}"]
 
 SERVICIOS = {
     # clave: (carpeta en el repo [Root Directory en Railway], variables)
@@ -251,19 +251,22 @@ SERVICIOS = {
     "autorizar": ("servicios/autorizar-vales/backend", [
         f"VALES_DB_URL={JDBC}",
         f"VALES_DB_USER=vales_v1_conexion.{REF}",
-        f"VALES_DB_PASSWORD={CONEXION}",
+        "VALES_DB_PASSWORD=${{shared.CLAVE_ROL_CONEXION}}",
         f"VALES_DB_MIGRATION_USER=vales_v1_owner.{REF}",
-        f"VALES_DB_MIGRATION_PASSWORD={OWNER}",
+        "VALES_DB_MIGRATION_PASSWORD=${{shared.CLAVE_ROL_OWNER}}",
     ]),
     "atencion": ("servicios/atencion-vales", [
-        "SPRING_PROFILES_ACTIVE=postgres", f"DB_URL={JDBC}", f"DB_USER={USUARIO}", f"DB_PASSWORD={CLAVE}",
-        f"OPERADOR_PASSWORD={OPERADOR}", "VALE_TABLE=vales",
+        "SPRING_PROFILES_ACTIVE=postgres", f"DB_URL={JDBC}", f"DB_USER={USUARIO}", "DB_PASSWORD=${{shared.SUPABASE_PASSWORD}}",
+        "OPERADOR_PASSWORD=${{shared.CLAVE_OPERADOR}}", "VALE_TABLE=vales",
     ]),
-    "factura": ("servicios/asociar-factura-vale", [f"DB_URL={JDBC}", f"DB_USERNAME={USUARIO}", f"DB_PASSWORD={CLAVE}"]),
+    "factura": ("servicios/asociar-factura-vale", [f"DB_URL={JDBC}", f"DB_USERNAME={USUARIO}", "DB_PASSWORD=${{shared.SUPABASE_PASSWORD}}"]),
     "pdf": ("servicios/generar-pdf", url_user),
     "api": ("servicios/vales-api", host_port_base + ["SPRING_FLYWAY_BASELINE_ON_MIGRATE=true", "SPRING_FLYWAY_BASELINE_VERSION=3"]),
     "consulta": ("servicios/consulta-vales/backend", url_user),
 }
+# Secretos: se pegan UNA vez en Railway > proyecto > Shared Variables; los servicios los leen con ${{shared.X}}.
+(SALIDA / "railway" / "_compartidas.env").write_text(
+    f"SUPABASE_PASSWORD={CLAVE}\nCLAVE_ROL_OWNER={OWNER}\nCLAVE_ROL_CONEXION={CONEXION}\nCLAVE_OPERADOR={OPERADOR}\n")
 for nombre, (_carpeta, vars_) in SERVICIOS.items():
     (SALIDA / "railway" / f"{nombre}.env").write_text("\n".join(vars_ + POOL) + "\n")
 

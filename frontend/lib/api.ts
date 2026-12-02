@@ -67,7 +67,15 @@ export async function http<T>(url: string, init: RequestInit & { json?: unknown 
   } catch {
     throw new ApiError("No hay conexión con el servidor.", 0);
   }
-  if (!res.ok) throw await leerError(res);
+  if (!res.ok) {
+    const err = await leerError(res);
+    // Sesión de la app vencida (no la del login propio de un servicio): volver a ingresar.
+    if (res.status === 401 && typeof window !== "undefined" && !location.pathname.startsWith("/login")) {
+      const esSesion = await res.clone().json().then((j) => j?.codigo === "SESION").catch(() => false);
+      if (esSesion) location.assign(`/login?siguiente=${encodeURIComponent(location.pathname)}&vencida=1`);
+    }
+    throw err;
+  }
   if (res.status === 204) return undefined as T;
   const tipo = res.headers.get("content-type") ?? "";
   if (!tipo.includes("json")) return undefined as T;

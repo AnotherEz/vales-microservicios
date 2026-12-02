@@ -6,6 +6,7 @@ import { entero, fecha, limpio, MESES, numero, soles, titulo } from "@/lib/forma
 import { useConsulta } from "@/lib/hooks";
 import type { GastoDetalle, GastoFila, GastoTotal, LocalidadGasto } from "@/lib/types";
 import { BarChart } from "@/components/BarChart";
+import { Contador } from "@/components/Contador";
 import { useTicket } from "@/components/Ticket";
 import { Empty, ErrorState, PageHead, Skeleton } from "@/components/ui";
 
@@ -70,16 +71,16 @@ export default function Gastos() {
           <div className="panel"><ErrorState error={error} onRetry={() => { anual.recargar(); total.recargar(); detalle.recargar(); }} servicio="Reporte de gastos" /></div>
         ) : (
           <>
-            <div className="panel" style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(170px, 1fr))" }}>
+            <div className="panel kpis">
               {[
-                { l: `Gasto en ${periodo}`, v: total.data ? soles(total.data.gastoTotal) : null },
-                { l: "Galones consumidos", v: total.data ? numero(total.data.galonesConsumidos) : null },
-                { l: "Vales", v: total.data ? entero(total.data.cantidadVales) : null },
-                { l: "Precio medio por galón", v: total.data ? (total.data.galonesConsumidos > 0 ? soles(total.data.gastoTotal / total.data.galonesConsumidos) : "—") : null },
+                { l: `Gasto en ${periodo}`, v: total.data?.gastoTotal, f: soles },
+                { l: "Galones consumidos", v: total.data?.galonesConsumidos, f: (n: number) => numero(n) },
+                { l: "Vales", v: total.data?.cantidadVales, f: entero },
+                { l: "Precio medio por galón", v: total.data ? (total.data.galonesConsumidos > 0 ? total.data.gastoTotal / total.data.galonesConsumidos : 0) : undefined, f: soles },
               ].map((k, i) => (
-                <div key={k.l} style={{ padding: "16px 18px", borderLeft: i ? "1px solid var(--line)" : 0 }}>
+                <div key={k.l} className="kpi">
                   <div className="muted" style={{ fontSize: 13 }}>{k.l}</div>
-                  {k.v == null ? <div className="skel" style={{ height: 26, width: 110, marginTop: 6 }} /> : <div className="num" style={{ font: "600 24px var(--font-sans)", letterSpacing: "-0.02em", marginTop: 2 }}>{k.v}</div>}
+                  {k.v == null ? <div className="skel" style={{ height: 26, width: 110, marginTop: 6 }} /> : <div className="kpi-v"><Contador valor={k.v} formato={k.f} /></div>}
                 </div>
               ))}
             </div>

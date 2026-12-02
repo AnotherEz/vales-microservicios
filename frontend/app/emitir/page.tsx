@@ -8,6 +8,7 @@ import { limpio, numero, soles, titulo } from "@/lib/format";
 import { useConsulta } from "@/lib/hooks";
 import { avisarCambio } from "@/lib/resumen";
 import type { CatalogosEmision, SolicitudEmision, ValeEmitido } from "@/lib/types";
+import { Recorrido } from "@/components/Recorrido";
 import { useTicket } from "@/components/Ticket";
 import { ErrorState, Field, PageHead, Spinner } from "@/components/ui";
 
@@ -18,7 +19,7 @@ interface Form {
 const VACIO: Form = { zonal: "", localidad: "", proveedor: "", contrato: "", trabajador: "", centro: "", unidad: "", suministro: "", cantidad: "", precio: "", observacion: "" };
 
 const aNumero = (s: string) => (s.trim() === "" ? null : Number(s.replace(",", ".")));
-const decimalValido = (s: string) => s.trim() === "" || /^\d{1,10}([.,]\d{1,2})?$/.test(s.trim());
+const decimalValido = (s: string) => s.trim() === "" || /^\d{1,12}([.,]\d{1,2})?$/.test(s.trim());
 
 export default function Emitir() {
   const cat = useConsulta(() => http<CatalogosEmision>(`${base("emision")}/api/emision/catalogos`), []);
@@ -39,9 +40,12 @@ export default function Emitir() {
   if (!f.localidad) errores.localidad = f.zonal ? "Elige la localidad." : "Primero elige la zonal.";
   if (!f.proveedor) errores.proveedor = "Elige el grifo.";
   if (!f.trabajador) errores.trabajador = "Elige quién recibirá el vale.";
-  if (!decimalValido(f.cantidad)) errores.cantidad = "Usa un número con hasta 2 decimales.";
-  else if (aNumero(f.cantidad) === 0) errores.cantidad = "La cantidad debe ser mayor que cero.";
-  if (!decimalValido(f.precio)) errores.precio = "Usa un número con hasta 2 decimales.";
+  if (f.cantidad.trim() === "") errores.cantidad = "Escribe cuántos galones autorizas.";
+  else if (!decimalValido(f.cantidad)) errores.cantidad = "Usa un número con hasta 2 decimales.";
+  else if (!aNumero(f.cantidad)) errores.cantidad = "La cantidad debe ser mayor que cero.";
+  if (f.precio.trim() === "") errores.precio = "Escribe el precio de referencia por galón.";
+  else if (!decimalValido(f.precio)) errores.precio = "Usa un número con hasta 2 decimales.";
+  else if (!aNumero(f.precio)) errores.precio = "El precio debe ser mayor que cero.";
   if (f.suministro.length > 15) errores.suministro = "Máximo 15 caracteres.";
   const mostrar = (k: keyof Form) => (intento ? errores[k] : undefined);
 
@@ -124,6 +128,7 @@ export default function Emitir() {
   return (
     <>
       <PageHead titulo="Emitir un vale" texto="Registra un vale nuevo. Quedará emitido y la jefatura de la zonal podrá autorizarlo." />
+      <div className="stack" style={{ maxWidth: 820, marginBottom: 16 }}><Recorrido actual="emitir" /></div>
       {cat.error ? (
         <div className="panel"><ErrorState error={cat.error} onRetry={cat.recargar} servicio="Emisión de vales" /></div>
       ) : (
@@ -168,10 +173,10 @@ export default function Emitir() {
             </div>
 
             <div className="grid-form">
-              <Field label="Cantidad (galones)" htmlFor="cantidad" error={mostrar("cantidad")} hint="Hasta 2 decimales">
+              <Field label="Cantidad (galones) *" htmlFor="cantidad" error={mostrar("cantidad")} hint="Hasta 2 decimales">
                 <input id="cantidad" className="input num" inputMode="decimal" autoComplete="off" value={f.cantidad} aria-invalid={!!mostrar("cantidad")} onChange={(e) => set("cantidad", e.target.value)} placeholder="Ej. 12,5" />
               </Field>
-              <Field label="Precio por galón (S/)" htmlFor="precio" error={mostrar("precio")} hint="Precio de referencia del contrato">
+              <Field label="Precio por galón (S/) *" htmlFor="precio" error={mostrar("precio")} hint="Precio de referencia del contrato">
                 <input id="precio" className="input num" inputMode="decimal" autoComplete="off" value={f.precio} aria-invalid={!!mostrar("precio")} onChange={(e) => set("precio", e.target.value)} placeholder="Ej. 16,80" />
               </Field>
               <Field label="Centro de costo" htmlFor="centro" hint="Opcional">
@@ -186,7 +191,7 @@ export default function Emitir() {
                   {cat.data?.unidades.map((u) => <option key={u.codigo} value={u.codigo}>{titulo(u.descripcion)}</option>)}
                 </select>
               </Field>
-              <Field label="Suministro" htmlFor="suministro" error={mostrar("suministro")} hint="Código del suministro, hasta 15 caracteres">
+              <Field label="Suministro" htmlFor="suministro" error={mostrar("suministro")} hint="Opcional. Usa un código ya registrado: con uno desconocido el vale puede no aparecer en Autorizar">
                 <input id="suministro" className="input code" value={f.suministro} aria-invalid={!!mostrar("suministro")} onChange={(e) => set("suministro", e.target.value)} autoComplete="off" />
               </Field>
               <Field label="Observación" htmlFor="obs" className="span-2">

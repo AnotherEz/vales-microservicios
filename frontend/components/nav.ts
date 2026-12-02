@@ -1,4 +1,5 @@
-import { Ban, BarChart3, FilePlus2, FileText, Fuel, LayoutDashboard, type LucideIcon, Receipt, Server, ShieldCheck, Table2 } from "lucide-react";
+import { puedeVer } from "@/lib/acceso/permisos";
+import { Ban, BarChart3, FilePlus2, FileText, Fuel, LayoutDashboard, type LucideIcon, Receipt, Server, ShieldCheck, Table2, Users } from "lucide-react";
 
 export interface NavItem {
   href: string;
@@ -36,6 +37,13 @@ export const NAV: { titulo?: string; items: NavItem[] }[] = [
   },
   {
     titulo: "Sistema",
-    items: [{ href: "/servicios", texto: "Servicios", clave: "estado salud microservicios", detalle: "Estado de los 8 servicios", Icono: Server }],
+    items: [
+      { href: "/usuarios", texto: "Usuarios", clave: "roles permisos cuentas jefatura", detalle: "Cuentas y roles", Icono: Users },
+      { href: "/servicios", texto: "Servicios", clave: "estado salud microservicios", detalle: "Estado de los 8 servicios", Icono: Server },
+    ],
   },
 ];
+
+/** El menú solo muestra lo que el rol puede abrir. */
+export const navPara = (rol: string | undefined) =>
+  NAV.map((g) => ({ ...g, items: g.items.filter((i) => !!rol && puedeVer(rol, i.href)) })).filter((g) => g.items.length > 0);

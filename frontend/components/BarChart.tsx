@@ -1,4 +1,5 @@
 "use client";
+import { useEffect, useState } from "react";
 import { numero, soles } from "@/lib/format";
 
 export interface Barra { clave: string; etiqueta: string; valor: number }
@@ -15,14 +16,30 @@ function escala(max: number) {
 export function BarChart({ datos, activa, onElegir, formato = soles, etiquetaEje }: {
   datos: Barra[]; activa?: string; onElegir?: (clave: string) => void; formato?: (n: number) => string; etiquetaEje: string;
 }) {
-  const W = 640, H = 240, L = 52, R = 8, T = 14, B = 28;
+  // En pantallas angostas el dibujo se hace más pequeño para que los números no se encojan al escalar.
+  const [angosto, setAngosto] = useState(false);
+  useEffect(() => {
+    const m = matchMedia("(max-width: 520px)");
+    const f = () => setAngosto(m.matches);
+    f();
+    m.addEventListener("change", f);
+    return () => m.removeEventListener("change", f);
+  }, []);
+  const W = angosto ? 340 : 640, H = angosto ? 220 : 240, L = angosto ? 38 : 52, R = 4, T = 14, B = 28;
   const { tope, paso } = escala(Math.max(...datos.map((d) => d.valor), 0));
   const ancho = (W - L - R) / datos.length;
-  const barra = Math.min(34, ancho * 0.62);
+  const barra = Math.min(34, ancho * (angosto ? 0.7 : 0.62));
   const y = (v: number) => T + (1 - v / tope) * (H - T - B);
 
   return (
     <svg className="chart" viewBox={`0 0 ${W} ${H}`} role="group" aria-label={etiquetaEje}>
+      <defs>
+        <linearGradient id="barras" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor="#F0587A" />
+          <stop offset="0.55" stopColor="#B81D3B" />
+          <stop offset="1" stopColor="#7B1030" />
+        </linearGradient>
+      </defs>
       {[0, 1, 2, 3, 4].map((i) => {
         const v = i * paso;
         return (
@@ -42,7 +59,7 @@ export function BarChart({ datos, activa, onElegir, formato = soles, etiquetaEje
             aria-label={`${d.etiqueta}: ${formato(d.valor)}`} aria-pressed={onElegir ? activa === d.clave : undefined}
             onKeyDown={(e) => (e.key === "Enter" || e.key === " ") && d.valor > 0 && (e.preventDefault(), onElegir?.(d.clave))}>
             <rect x={cx - ancho / 2} y={T} width={ancho} height={H - T - B} fill="transparent" />
-            <rect className={`bar ${dim ? "dim" : ""}`} x={cx - barra / 2} y={H - B - alto} width={barra} height={alto} rx={4}>
+            <rect className={`bar ${dim ? "dim" : ""}`} style={{ "--i": i } as React.CSSProperties} x={cx - barra / 2} y={H - B - alto} width={barra} height={alto} rx={4}>
               <title>{`${d.etiqueta}: ${formato(d.valor)}`}</title>
             </rect>
             {d.valor > 0 && !dim && <text className="val" x={cx} y={H - B - alto - 6} textAnchor="middle">{numero(d.valor, 0)}</text>}

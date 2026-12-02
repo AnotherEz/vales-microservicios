@@ -49,7 +49,7 @@ public class ValeRepository {
     }
     public PaginaVales listar(String ruc, Integer estado, String busqueda, String zonal, int pagina, int tamanio) {
         var args=new MapSqlParameterSource("ruc", ruc);
-        String where=" WHERE v.cod_proveedor=:ruc";
+        String where=" WHERE (:ruc='*' OR v.cod_proveedor=:ruc)";
         if (estado!=null) { where+=" AND v.estado_vale=:estado"; args.addValue("estado",estado); }
         if (zonal!=null && !zonal.isBlank()) { where+=" AND v.cod_zonal=:zonal"; args.addValue("zonal",zonal); }
         if (busqueda!=null && !busqueda.isBlank()) {
@@ -62,12 +62,12 @@ public class ValeRepository {
         return new PaginaVales(jdbc.query(select()+where+" ORDER BY v.codigo_vale DESC LIMIT :limit OFFSET :offset",args,this::map),total,pagina,tamanio);
     }
     public Vale obtener(String codigo, String ruc) {
-        var rows=jdbc.query(select()+" WHERE v.codigo_vale=:codigo AND v.cod_proveedor=:ruc",Map.of("codigo",codigo,"ruc",ruc),this::map);
+        var rows=jdbc.query(select()+" WHERE v.codigo_vale=:codigo AND (:ruc='*' OR v.cod_proveedor=:ruc)",Map.of("codigo",codigo,"ruc",ruc),this::map);
         if(rows.isEmpty()) throw new ReglaException(404,"Vale no encontrado.");
         return rows.getFirst();
     }
     public ConsumoPolicy.Estado bloquear(String codigo, String ruc) {
-        var rows=jdbc.query("SELECT v.*, "+activo+" AS activo_b FROM "+table+" v WHERE v.codigo_vale=:codigo AND v.cod_proveedor=:ruc FOR UPDATE",
+        var rows=jdbc.query("SELECT v.*, "+activo+" AS activo_b FROM "+table+" v WHERE v.codigo_vale=:codigo AND (:ruc='*' OR v.cod_proveedor=:ruc) FOR UPDATE",
             Map.of("codigo",codigo,"ruc",ruc), (r,n)->new ConsumoPolicy.Estado(r.getString("codigo_vale"),r.getString("cod_proveedor"),
                 r.getInt("estado_vale"),r.getBoolean("activo_b"),r.getBigDecimal("cantidad_emitida"),date(r,"fecha_consumo"),
                 r.getBigDecimal("cantidad_consumida")!=null || r.getBigDecimal("precio_real")!=null || r.getBigDecimal("importe")!=null || r.getString("ticket")!=null));
@@ -84,13 +84,13 @@ public class ValeRepository {
         if(n!=1) throw new ReglaException(409,"El vale cambió de estado. Actualice la lista.");
     }
     public List<Map<String,Object>> zonales(String ruc) {
-        return jdbc.queryForList("SELECT DISTINCT z.id_zona AS codigo, z.nom_zona AS nombre FROM zonal z JOIN "+table+" v ON v.cod_zonal=z.id_zona WHERE v.cod_proveedor=:ruc ORDER BY z.id_zona", Map.of("ruc",ruc));
+        return jdbc.queryForList("SELECT DISTINCT z.id_zona AS codigo, z.nom_zona AS nombre FROM zonal z JOIN "+table+" v ON v.cod_zonal=z.id_zona WHERE (:ruc='*' OR v.cod_proveedor=:ruc) ORDER BY z.id_zona", Map.of("ruc",ruc));
     }
     public Map<String,Object> resumen(String ruc) {
         return jdbc.queryForMap("SELECT count(*) AS total, "
             +"coalesce(sum(CASE WHEN estado_vale=1 THEN 1 ELSE 0 END),0) AS autorizados, "
             +"coalesce(sum(CASE WHEN estado_vale=2 THEN 1 ELSE 0 END),0) AS consumidos, "
             +"coalesce(sum(CASE WHEN estado_vale=2 THEN importe ELSE 0 END),0) AS importe "
-            +"FROM "+table+" WHERE cod_proveedor=:ruc", Map.of("ruc",ruc));
+            +"FROM "+table+" WHERE (:ruc='*' OR cod_proveedor=:ruc)", Map.of("ruc",ruc));
     }
 }

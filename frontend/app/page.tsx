@@ -1,19 +1,30 @@
 "use client";
-import { ArrowRight, Fuel, Receipt, ShieldCheck } from "lucide-react";
+import { ArrowRight, Fuel, Lock, Receipt, ShieldCheck } from "lucide-react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { base, http, qs } from "@/lib/api";
 import { ESTADOS, ORDEN_FLUJO, type EstadoCodigo } from "@/lib/estados";
 import { entero, numero, soles } from "@/lib/format";
 import { useConsulta } from "@/lib/hooks";
+import { usePorAutorizar } from "@/lib/conteos";
 import { useResumen } from "@/lib/resumen";
 import type { Pagina, Vale } from "@/lib/types";
+import { Contador } from "@/components/Contador";
 import { TablaVales } from "@/components/TablaVales";
-import { Empty, ErrorState, PageHead, Skeleton } from "@/components/ui";
+import { Callout, Empty, ErrorState, PageHead, Skeleton } from "@/components/ui";
 
 const ESTADOS_TODOS: EstadoCodigo[] = [0, 1, 2, 3, 4];
 
 export default function Panel() {
   const { porEstado, pendientesFactura, cargando, error, refrescar } = useResumen();
+  const porAutorizar = usePorAutorizar();
+  const [sinPermiso, setSinPermiso] = useState(false);
+  useEffect(() => {
+    if (new URLSearchParams(location.search).has("sinpermiso")) {
+      setSinPermiso(true);
+      history.replaceState(null, "", location.pathname);
+    }
+  }, []);
   const recientes = useConsulta(() => http<Pagina<Vale>>(`${base("api")}/api/vales${qs({ size: 6, sort: "fechaEmision", dir: "desc" })}`), []);
 
   const total = ESTADOS_TODOS.reduce<number>((s, e) => s + (porEstado?.[e]?.cantidad ?? 0), 0);
@@ -21,7 +32,7 @@ export default function Panel() {
   const galones = (porEstado?.[2]?.cantidadConsumida ?? 0) + (porEstado?.[3]?.cantidadConsumida ?? 0);
 
   const tareas = [
-    { href: "/autorizar", n: porEstado?.[0]?.cantidad, t: "por autorizar", d: "La jefatura debe revisarlos", Icono: ShieldCheck },
+    { href: "/autorizar", n: porAutorizar, t: "por autorizar", d: "La jefatura debe revisarlos", Icono: ShieldCheck },
     { href: "/atender", n: porEstado?.[1]?.cantidad, t: "listos para atender", d: "Autorizados, esperan en el grifo", Icono: Fuel },
     { href: "/facturar", n: pendientesFactura, t: "por facturar", d: "Consumidos sin factura asociada", Icono: Receipt },
   ];
@@ -29,6 +40,7 @@ export default function Panel() {
   return (
     <>
       <PageHead titulo="Panel" texto="Dónde está cada vale y qué falta hacer hoy." />
+      {sinPermiso && <Callout tono="warn" icono={<Lock size={16} aria-hidden />}>Tu rol no tiene acceso a esa sección. Pide a la jefatura que te asigne el rol que corresponde.</Callout>}
 
       {error ? (
         <div className="panel"><ErrorState error={new Error("No se pudo leer el resumen")} onRetry={refrescar} servicio="Consulta de vales" /></div>
@@ -65,7 +77,7 @@ export default function Panel() {
                   <div className="legend">
                     {ESTADOS_TODOS.map((e) => (
                       <Link key={e} href={`/vales?estado=${e}`}>
-                        <div className="n">{entero(porEstado?.[e]?.cantidad ?? 0)}</div>
+                        <div className="n"><Contador valor={porEstado?.[e]?.cantidad ?? 0} formato={entero} /></div>
                         <div className="l"><i style={{ background: `var(--e${e}-dot)` }} />{ESTADOS[e].label}</div>
                       </Link>
                     ))}
@@ -99,7 +111,7 @@ export default function Panel() {
               <div className="queue">
                 {tareas.map((t) => (
                   <Link key={t.href} href={t.href} className="item">
-                    <span className="q-n">{cargando || t.n == null ? "–" : entero(t.n)}</span>
+                    <span className="q-n">{cargando || t.n == null ? "–" : <Contador valor={t.n} formato={entero} dur={700} />}</span>
                     <span className="q-t"><b>{t.t}</b><span>{t.d}</span></span>
                     <ArrowRight className="q-go" size={17} aria-hidden />
                   </Link>

@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+<defs><linearGradient id="tile-i" x1="0" y1="0" x2="64" y2="64" gradientUnits="userSpaceOnUse"><stop stop-color="#BB2440"/><stop offset="1" stop-color="#8C1229"/></linearGradient><linearGradient id="amber-i" x1="20" y1="10" x2="43" y2="54" gradientUnits="userSpaceOnUse"><stop stop-color="#FFC857"/><stop offset="1" stop-color="#F28C0F"/></linearGradient></defs>
+<rect width="64" height="64" rx="14" fill="url(#tile-i)"/>
+<path d="M42 17H28C19 17 14 23 14 32C14 41 19 47 28 47H33" fill="none" stroke="#FFF8EE" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>
+<path fill="#FFF8EE" d="M39 12H44L55 23L49 29L38 18Z"/>
+<path d="M31 45L37 51L50 38" fill="none" stroke="url(#amber-i)" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

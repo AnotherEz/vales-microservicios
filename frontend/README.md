@@ -1,4 +1,4 @@
-# Vales de combustible · frontend unificado
+# CombustiControl · Vales de combustible · frontend unificado
 
 Una sola aplicación para todo el recorrido del vale: **emitir → autorizar → atender → facturar** (y **anular**), más consulta,
 gastos y PDF. Cada pantalla usa el microservicio que le corresponde (ver tabla en el README de la raíz).
@@ -13,7 +13,14 @@ cd frontend && npm install && npm run dev      # http://localhost:3000 (con run-
 Variables (`.env.example`): `SVC_ANULAR`, `SVC_EMISION`, `SVC_AUTORIZAR`, `SVC_ATENCION`, `SVC_FACTURA`, `SVC_PDF`, `SVC_API`, `SVC_CONSULTA`.
 Se leen en cada petición, así que en el despliegue basta con apuntarlas a las URL públicas de cada servicio.
 
-Cuentas de demostración: autorizar `demo.jefe.piura` (o `.chulucanas`, `.paita`, `.sullana`, `.talara`, `.sechura`) / `demo`; atender `operador` / `demo1234`.
+## Ingreso a la aplicación
+- Con `SUPABASE_URL` + `SUPABASE_PUBLISHABLE_KEY` el ingreso es **correo + contraseña de Supabase Auth**; sin ellas, modo local (`ACCESO_USUARIO`/`ACCESO_CLAVE`).
+- La sesión es una cookie firmada (`ACCESO_SECRETO`), `HttpOnly`, `SameSite=Lax`, 10 h. Cinco fallos seguidos bloquean 10 min.
+- **Roles** (`app_metadata.rol` en Supabase; sin rol = administrador): `admin`, `emisor`, `jefatura`, `operador`, `facturacion`, `consulta`.
+  El middleware bloquea páginas y escrituras `/svc/*` que el rol no puede usar, y rechaza escrituras con `Origin` ajeno.
+- Cómo crear cuentas y desplegar: `../deploy/OPCIONES.md`.
+
+Cuentas de demostración de cada servicio (su propio login): autorizar `demo.jefe.piura` (o `.chulucanas`, `.paita`, `.sullana`, `.talara`, `.sechura`) / `demo`; atender `operador` / `demo1234`.
 
 ## Cómo está armado
 - `app/` — una carpeta por pantalla (App Router). `app/svc/[servicio]/[...ruta]/route.ts` es el proxy hacia los microservicios.

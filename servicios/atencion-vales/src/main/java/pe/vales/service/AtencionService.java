@@ -22,8 +22,10 @@ public class AtencionService {
         // Orden estable de bloqueos; si un elemento falla, Spring revierte todo el lote.
         for(var item:ordenados) {
             var vale=repo.bloquear(item.codigoVale(),ruc);
-            var importe=ConsumoPolicy.validar(vale,ruc,item.cantidadConsumida(),item.precioReal());
-            repo.consumir(item.codigoVale(),ruc,item.cantidadConsumida(),item.precioReal(),importe,
+            // Con alcance total ("*") se opera sobre el grifo real del vale.
+            var grifo="*".equals(ruc) ? vale.proveedor() : ruc;
+            var importe=ConsumoPolicy.validar(vale,grifo,item.cantidadConsumida(),item.precioReal());
+            repo.consumir(item.codigoVale(),grifo,item.cantidadConsumida(),item.precioReal(),importe,
                 item.ticket().trim().toUpperCase(Locale.ROOT),usuario,fecha);
         }
         return ordenados.stream().map(i->repo.obtener(i.codigoVale(),ruc)).toList();

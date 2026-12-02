@@ -23,4 +23,5 @@ done
 own -c "INSERT INTO public.vales_migracion (archivo) VALUES ('03-datos-prueba.sql') ON CONFLICT DO NOTHING"
 adm -f "$D/11-autorizar-catalogos-usuarios.sql" >/dev/null
 adm -f "$D/12-sincronizacion-autorizar.sql"
+adm -f "$D/13-autorizar-admin.sql" >/dev/null
 echo "Autorizar integrado."

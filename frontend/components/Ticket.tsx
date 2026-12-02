@@ -7,6 +7,7 @@ import { base, http, urlPdf } from "@/lib/api";
 import { fecha, fechaHora, limpio, numero, soles, titulo } from "@/lib/format";
 import { useConsulta } from "@/lib/hooks";
 import type { Vale } from "@/lib/types";
+import { CodigoQR } from "./CodigoQR";
 import { Badge, ErrorState } from "./ui";
 
 interface Ctx {
@@ -140,6 +141,23 @@ function Hoja({ v }: { v: Vale }) {
             ))}
           </ol>
         </div>
+        {v.estadoVale <= 1 && (
+          <>
+            <div className="perf" aria-hidden />
+            <div className="ticket-qr">
+              <CodigoQR codigo={v.codigoVale} tamano={128} />
+              <div className="txt">
+                <b>{v.estadoVale === 1 ? "Para el grifo" : "Todavía no se puede atender"}</b>
+                <p>
+                  {v.estadoVale === 1
+                    ? "Muestra este QR al operador: con un escaneo en Atender se llenan el vale y el número de ticket. También va impreso en el PDF."
+                    : "El QR ya funciona, pero el grifo no podrá atender el vale hasta que la jefatura lo autorice."}
+                </p>
+                <span>El QR lleva una firma: uno falsificado no se acepta.</span>
+              </div>
+            </div>
+          </>
+        )}
         <div className="perf" aria-hidden />
         <div className="ticket-mid">
           <dl className="kv">

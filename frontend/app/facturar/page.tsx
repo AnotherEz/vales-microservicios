@@ -1,5 +1,6 @@
 "use client";
 import { Receipt, Search, Unlink } from "lucide-react";
+import Link from "next/link";
 import { useMemo, useState } from "react";
 import { toast } from "sonner";
 import { base, http } from "@/lib/api";
@@ -8,6 +9,7 @@ import { useConsulta } from "@/lib/hooks";
 import { avisarCambio } from "@/lib/resumen";
 import type { RespuestaAsociar, ValeFactura } from "@/lib/types";
 import { ConfirmButton } from "@/components/ConfirmButton";
+import { Recorrido } from "@/components/Recorrido";
 import { useTicket } from "@/components/Ticket";
 import { Badge, Empty, ErrorState, Field, PageHead, Skeleton, Spinner } from "@/components/ui";
 
@@ -59,6 +61,7 @@ export default function Facturar() {
     <>
       <PageHead titulo="Facturar" texto="Asocia la factura del grifo a los vales ya atendidos. Una factura reúne vales de un solo grifo." />
       <div className="stack">
+        <Recorrido actual="facturar" />
         <section className="panel" aria-labelledby="h-pend">
           <div className="panel-head"><h2 id="h-pend">Atendidos sin factura</h2>{pend.data && <span className="sub num">{pend.data.length} {pend.data.length === 1 ? "vale" : "vales"}</span>}</div>
           {pend.error ? (
@@ -66,7 +69,9 @@ export default function Facturar() {
           ) : !pend.data ? (
             <Skeleton filas={4} columnas="24px 1.4fr 1fr .5fr" />
           ) : pend.data.length === 0 ? (
-            <Empty icono={<Receipt size={20} />} titulo="No hay nada por facturar" texto="Los vales aparecen aquí cuando el grifo los atiende." />
+            <Empty icono={<Receipt size={20} />} titulo="No hay nada por facturar" texto="Los vales aparecen aquí cuando el grifo los atiende y todavía no tienen factura.">
+              <Link href="/atender" className="btn sm">Ir a Atender</Link>
+            </Empty>
           ) : (
             grupos.map(([ruc, vs]) => {
               const bloqueado = proveedorActivo != null && proveedorActivo !== ruc;
@@ -75,7 +80,8 @@ export default function Facturar() {
                   <div className="toolbar" style={{ background: "var(--surface-2)" }}>
                     <div className="grow"><b style={{ fontWeight: 500 }}>{nombre(ruc)}</b> <span className="muted mono" style={{ marginLeft: 6 }}>{ruc}</span></div>
                     <span className="muted num">{vs.length} · {soles(vs.reduce((s, v) => s + (v.importe ?? 0), 0))}</span>
-                    <button className="btn sm ghost" disabled={bloqueado} onClick={() => alternarGrupo(vs)}>{grupoCompleto(vs) ? "Quitar todos" : "Elegir todos"}</button>
+                    {bloqueado && <span className="muted" style={{ fontSize: 12.5 }}>Bloqueado: una factura es de un solo grifo</span>}
+                    <button className="btn sm ghost" style={{ marginLeft: "auto" }} disabled={bloqueado} onClick={() => alternarGrupo(vs)}>{grupoCompleto(vs) ? "Quitar todos" : "Elegir todos"}</button>
                   </div>
                   <div className="pick">
                     {vs.map((v) => (

@@ -1,0 +1,5 @@
+codigo_vale,cod_zonal,cod_localidad,cod_proveedor,nrocontrato,cod_trabajador,fecha_emision,id_suministro,cantidad_emitida,precio,cod_centrocosto,codigo_unidad,estado_vale,observacion,fecha_consumo,cantidad_consumida,precio_real,importe,ticket,usuario,codigo_factura,observacion_anulacion,fecha_operacion_autorizacion,fecha_anulacion,estado_comprobante,estado
+0001-09-11-2026,05,14,00000000000,PRUEBA0001,99999990,2026-11-09 09:03:53.571973,,,,,,0,VALE FICTICIO DE PRUEBA,,,,,,,,,,,f,t
+0002-09-11-2026,05,14,00000000000,PRUEBA0001,99999990,2026-11-09 09:04:10.143756,,,,,,0,VALE FICTICIO DE PRUEBA CONCURRENTE,,,,,,,,,,,f,t
+0003-09-11-2026,05,14,00000000000,PRUEBA0001,99999990,2026-11-09 09:04:10.14512,,,,,,0,VALE FICTICIO DE PRUEBA CONCURRENTE,,,,,,,,,,,f,t
+0004-09-11-2026,01,05,20102931387,,99999990,2026-11-09 09:22:49.161013,14ijuf,2.00,40.00,90211212,,0,Todo bien,,,,,,pepito,,,,,f,t

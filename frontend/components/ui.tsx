@@ -85,6 +85,26 @@ export function ErrorState({ error, onRetry, servicio }: { error: ApiError | Err
   );
 }
 
+/** Marca en el texto las palabras que el usuario está buscando (sin importar tildes ni mayúsculas). */
+export function Resaltar({ texto, q }: { texto: string; q?: string }) {
+  const palabras = (q ?? "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().split(/\s+/).filter(Boolean);
+  if (!palabras.length || !texto) return <>{texto}</>;
+  // El texto sin tildes tiene el mismo largo que el original salvo en casos raros; si difiere, no se resalta.
+  const plano = texto.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+  if (plano.length !== texto.length) return <>{texto}</>;
+  const marcado = new Array<boolean>(texto.length).fill(false);
+  for (const p of palabras) {
+    for (let i = plano.indexOf(p); i !== -1; i = plano.indexOf(p, i + p.length)) marcado.fill(true, i, i + p.length);
+  }
+  const partes: { t: string; m: boolean }[] = [];
+  for (let i = 0; i < texto.length; i++) {
+    const ult = partes[partes.length - 1];
+    if (ult && ult.m === marcado[i]) ult.t += texto[i];
+    else partes.push({ t: texto[i], m: marcado[i] });
+  }
+  return <>{partes.map((x, i) => (x.m ? <mark key={i} className="hit">{x.t}</mark> : x.t))}</>;
+}
+
 export function Spinner() {
   return <span className="spin" aria-hidden />;
 }
